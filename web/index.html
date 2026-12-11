@@ -632,6 +632,7 @@
           <button id="chat-new" type="button" class="hidden" data-t="chatNew" data-t-label="chatNewLabel"></button>
         </div>
         <p id="chat-status" class="meta" role="status"></p>
+        <button id="chat-retry" type="button" class="hidden" data-t="chatRetry"></button>
         <!-- Phrases send a whole request in one action; with no open conversation they start one first. -->
         <div id="phrases" class="phrases hidden" role="group" data-t-label="phrasesLabel"></div>
         <!-- The log is not a live region: it is redrawn while KIFAA works. New replies are announced once, below. -->
@@ -1146,7 +1147,7 @@ const T = {
     chatDailyLimit: "You've reached today's limit of new conversations. Try again tomorrow.",
     chatCannotSend: "KIFAA can't take a new message right now. If the cost limit was reached, start a new conversation.",
     chatAnthropicAuth: "KIFAA couldn't reach Claude: the Anthropic API key was refused.",
-    chatError: "Something went wrong talking to KIFAA. Try again.", chatSignedOut: "You're signed out.",
+    chatError: "Something went wrong talking to KIFAA. Try again.", chatRetry: "Try again", chatRetrying: "Connecting to KIFAA…", chatSignedOut: "You're signed out.",
     skipChat: "Skip to chat", chatLogLabel: "Conversation with KIFAA", choicesLabel: "Answer choices",
     phrasesLabel: "Quick requests", somethingElse: "Something else…", choiceKey: "Alt+",
     gazeTitle: "Gaze and switch control",
@@ -1533,7 +1534,7 @@ const T = {
     chatDailyLimit: "وصلت إلى حد المحادثات الجديدة لهذا اليوم. حاول غدًا.",
     chatCannotSend: "لا يستطيع كفاءة استقبال رسالة جديدة الآن. إذا بلغت المحادثة حد التكلفة، ابدأ محادثة جديدة.",
     chatAnthropicAuth: "تعذّر على كفاءة الوصول إلى Claude: رُفض مفتاح Anthropic.",
-    chatError: "حدث خطأ أثناء التواصل مع كفاءة. حاول مرة أخرى.", chatSignedOut: "أنت غير مسجّل الدخول.",
+    chatError: "حدث خطأ أثناء التواصل مع كفاءة. حاول مرة أخرى.", chatRetry: "حاول مرة أخرى", chatRetrying: "جارٍ الاتصال بكفاءة…", chatSignedOut: "أنت غير مسجّل الدخول.",
     skipChat: "انتقل إلى المحادثة", chatLogLabel: "المحادثة مع كفاءة", choicesLabel: "خيارات الرد",
     phrasesLabel: "طلبات سريعة", somethingElse: "شيء آخر…", choiceKey: "Alt+",
     gazeTitle: "التحكم بالنظر والمفتاح",
@@ -2191,6 +2192,7 @@ function chatView(mode, statusKey) {
   $("chat-new").classList.toggle("hidden", mode !== "open");
   if (mode !== "open") $("chat-busy").classList.add("hidden");
   if (statusKey !== undefined) $("chat-status").textContent = statusKey ? t(statusKey) : "";
+  $("chat-retry").classList.toggle("hidden", !(mode === "off" && statusKey === "chatError"));
 }
 // KIFAA ends a reply that needs a decision with a line such as "OPTIONS: 1) Save it 2) Change time 3) Cancel".
 // The line is taken out of the text and shown as buttons; a click sends the label as the user's reply.
@@ -2295,8 +2297,18 @@ function resetChat(statusKey = "chatIntro") {
 }
 async function loadChat() {
   let st;
-  try { st = await chatCall({ action: "status" }); }
-  catch (e) { return chatView("off", e.code === "not_signed_in" ? "" : "chatError"); }
+  // A dropped connection or a slow cold start shouldn't leave the chat stuck: try three times
+  // (server errors and network failures only), then offer a Try again button.
+  for (let attempt = 0; ; attempt++) {
+    try { st = await chatCall({ action: "status" }); break; }
+    catch (e) {
+      const retryable = !e.code || e.code === "upstream_error";
+      if (e.code === "not_signed_in") return chatView("off", "");
+      if (!retryable || attempt >= 2) return chatView("off", "chatError");
+      $("chat-status").textContent = t("chatRetrying");
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+    }
+  }
   if (!st.has_access) return chatView("off", "chatNoAccess");
   if (!st.configured) return chatView("off", "chatNotConfigured");
   if (!st.open_conversation || st.open_conversation.status !== "active") {
@@ -2318,6 +2330,13 @@ async function startChat() {
   chatView("open", "");
   await pollChat();
 }
+$("chat-retry").addEventListener("click", () => busy([$("chat-retry")], async () => {
+  $("chat-retry").classList.add("hidden");
+  await loadChat();
+  if (!$("chat-retry").classList.contains("hidden")) $("chat-retry").focus();
+  else if (chat.mode === "open") $("chat-input").focus();
+  else if (chat.mode === "idle") $("chat-start").focus();
+}));
 $("chat-start").addEventListener("click", () => busy([$("chat-start")], async () => {
   try { await startChat(); $("chat-input").focus(); }
   catch (e) { $("chat-status").textContent = e.message; }
