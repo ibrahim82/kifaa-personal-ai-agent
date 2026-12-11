@@ -1,0 +1,3 @@
+-- Read-only "Today" view for the signed-in user's page: today's timed tasks (in the user's timezone),
+-- with the travel watcher's latest leave-by time, plus a few open tasks without a time.
+-- (Applied as migration kifaa_get_today; see the live definition with pg_get_functiondef('public.get_today'::regproc).)

@@ -1,0 +1,12 @@
+{
+  "name": "kifaa-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node --experimental-strip-types setup.ts",
+    "test-conversation": "node --experimental-strip-types test-conversation.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}
