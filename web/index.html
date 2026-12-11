@@ -233,6 +233,49 @@
   .open-tasks li::marker { color: var(--gold); }
 
   /* Settings */
+  /* Settings: a list of sections; one section open at a time (list, then the section, on phones) */
+  .settings-shell { display: grid; grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: .9rem; }
+  .set-nav { position: sticky; top: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .55rem; }
+  .set-group + .set-group { margin-top: .45rem; padding-top: .45rem; border-top: 1px dashed var(--line); }
+  .set-group-h { margin: .4rem .65rem .3rem; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  [dir="rtl"] .set-group-h { letter-spacing: 0; }
+  .set-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; }
+  .set-item { width: 100%; display: flex; align-items: center; gap: .7rem; text-align: start; min-height: 3.2rem; padding: .45rem .55rem;
+    border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; font: inherit; }
+  .set-item:hover { background: var(--bg); }
+  .set-item[aria-current="true"] { background: var(--gold-soft); border-color: color-mix(in srgb, var(--gold) 45%, transparent); }
+  .set-ico { flex: none; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 10px;
+    background: var(--bg) var(--pattern); border: 1px solid var(--line); color: var(--gold); transition: background .15s, color .15s; }
+  .set-item[aria-current="true"] .set-ico { background: var(--gold); color: var(--card); border-color: var(--gold); }
+  .set-ico svg { width: 1.25rem; height: 1.25rem; }
+  .set-txt { display: grid; min-width: 0; flex: 1; }
+  .set-name { font-weight: 650; line-height: 1.3; }
+  .set-desc { font-size: .82rem; color: var(--muted); line-height: 1.35; }
+  .set-chev { flex: none; width: .45rem; height: .45rem; border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); opacity: .6; }
+  [dir="rtl"] .set-chev { transform: rotate(-135deg); }
+  .set-panes > section { display: none; margin: 0; position: relative; overflow: hidden; }
+  .set-panes > section.active { display: block; animation: set-in .22s ease-out; }
+  @keyframes set-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .set-panes > section.active { animation: none; } }
+  .set-panes > section::before { content: ""; display: block; height: 3.4rem; margin: -1.1rem -1.1rem .9rem;
+    background: var(--gold-soft) var(--pattern); border-bottom: 1px solid var(--line); }
+  .set-head-ico { position: absolute; top: 1.6rem; inset-inline-start: 1.1rem; width: 3.2rem; height: 3.2rem; display: grid; place-items: center;
+    border-radius: 14px; background: var(--gold); color: var(--card); box-shadow: 0 4px 14px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .set-head-ico svg { width: 1.7rem; height: 1.7rem; }
+  .set-panes > section > h2 { font-size: 1.45rem; margin-top: 1.15rem; }
+  .set-panes > section > h2::before { display: none; }
+  html.hc .set-head-ico { box-shadow: none; border: 2px solid var(--ink); }
+  html.hc .set-item[aria-current="true"] { outline: 2px solid var(--ink); }
+  .set-back { display: none; }
+  .settings-shell.compact { grid-template-columns: minmax(0, 1fr); }
+  .settings-shell.compact .set-nav { position: static; }
+  .settings-shell.compact[data-mode="list"] .set-panes { display: none; }
+  .settings-shell.compact[data-mode="detail"] .set-nav { display: none; }
+  .settings-shell.compact .set-item { min-height: 3.7rem; }
+  .settings-shell.compact .set-back { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .75rem; min-height: 44px;
+    border-radius: 99px; padding: .35rem 1rem; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink); }
+  .set-back-arrow { width: .45rem; height: .45rem; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+  [dir="rtl"] .set-back-arrow { transform: rotate(-135deg); }
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start; }
   .settings-grid > section { margin: 0; }
   .advanced summary, .sub summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--accent); }
@@ -709,7 +752,42 @@
   <!-- Settings: display (also before sign-in), voice, travel, sessions, history -->
   <div id="view-settings" class="hidden">
     <h2 id="settings-h" data-t="settingsTitle" tabindex="-1" style="font-size:1.7rem"></h2>
-    <div class="settings-grid">
+    <div id="settings-shell" class="settings-shell" data-mode="detail">
+      <nav class="set-nav" aria-labelledby="settings-h">
+        <div class="set-group">
+          <p class="set-group-h" id="setGrpAccess-h" data-t="setGrpAccess"></p>
+          <ul aria-labelledby="setGrpAccess-h">
+            <li><button type="button" class="set-item" data-pane="display-settings" aria-controls="display-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 9 5l5 14M5.8 14h6.4"/><path d="M15 19v-5.5a2.5 2.5 0 0 1 5 0V19M15 16h5"/></svg></span><span class="set-txt"><span class="set-name" data-t="displayTitle"></span><span class="set-desc" data-t="setDescDisplay"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li><button type="button" class="set-item" data-pane="gaze-settings" aria-controls="gaze-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="set-txt"><span class="set-name" data-t="gazeTitle"></span><span class="set-desc" data-t="setDescGaze"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li><button type="button" class="set-item" data-pane="voice-settings" aria-controls="voice-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="set-txt"><span class="set-name" data-t="voiceTitle"></span><span class="set-desc" data-t="setDescVoice"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+          </ul>
+  </div>
+        <div class="set-group signed-only">
+          <p class="set-group-h" id="setGrpDay-h" data-t="setGrpDay"></p>
+          <ul aria-labelledby="setGrpDay-h">
+            <li class="signed-only"><button type="button" class="set-item" data-pane="travel-settings" aria-controls="travel-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg></span><span class="set-txt"><span class="set-name" data-t="travelTitle"></span><span class="set-desc" data-t="setDescTravel"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li class="signed-only"><button type="button" class="set-item" data-pane="calendar-settings" aria-controls="calendar-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg></span><span class="set-txt"><span class="set-name" data-t="calTitle"></span><span class="set-desc" data-t="setDescCal"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li class="signed-only"><button type="button" class="set-item" data-pane="brief-settings" aria-controls="brief-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.9 9.9l2.1 1.4M19.1 9.9 17 11.3"/></svg></span><span class="set-txt"><span class="set-name" data-t="briefTitle"></span><span class="set-desc" data-t="setDescBrief"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+          </ul>
+  </div>
+        <div class="set-group signed-only">
+          <p class="set-group-h" id="setGrpPrivacy-h" data-t="setGrpPrivacy"></p>
+          <ul aria-labelledby="setGrpPrivacy-h">
+            <li class="signed-only"><button type="button" class="set-item" data-pane="compare-settings" aria-controls="compare-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12.5H7L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="set-txt"><span class="set-name" data-t="cmpTitle"></span><span class="set-desc" data-t="setDescCmp"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li class="signed-only"><button type="button" class="set-item" data-pane="chat-history-settings" aria-controls="chat-history-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/><path d="M12 8v4l2.5 1.5"/></svg></span><span class="set-txt"><span class="set-name" data-t="histTitle"></span><span class="set-desc" data-t="setDescHist"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li class="signed-only"><button type="button" class="set-item" data-pane="history-settings" aria-controls="history-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></span><span class="set-txt"><span class="set-name" data-t="historyTitle"></span><span class="set-desc" data-t="setDescDecisions"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+          </ul>
+  </div>
+        <div class="set-group signed-only">
+          <p class="set-group-h" id="setGrpAccount-h" data-t="setGrpAccount"></p>
+          <ul aria-labelledby="setGrpAccount-h">
+            <li class="signed-only"><button type="button" class="set-item" data-pane="sessions-settings" aria-controls="sessions-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg></span><span class="set-txt"><span class="set-name" data-t="sessionsTitle"></span><span class="set-desc" data-t="setDescSessions"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+            <li class="signed-only"><button type="button" class="set-item" data-pane="password-settings" aria-controls="password-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l2.5 2.5M14.5 8.5 16 10"/></svg></span><span class="set-txt"><span class="set-name" data-t="pwTitle"></span><span class="set-desc" data-t="setDescPw"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
+          </ul>
+  </div>
+      </nav>
+      <div class="set-panes">
+      <button id="set-back" type="button" class="set-back"><span class="set-back-arrow" aria-hidden="true"></span><span data-t="setBack"></span></button>
       <section id="display-settings" class="panel" aria-labelledby="display-h">
         <h2 id="display-h" data-t="displayTitle" tabindex="-1"></h2>
         <fieldset class="opts">
@@ -766,7 +844,7 @@
       </section>
 
       <section id="voice-settings" class="panel" aria-labelledby="voice-h">
-        <h2 id="voice-h" data-t="voiceTitle"></h2>
+        <h2 id="voice-h" data-t="voiceTitle" tabindex="-1"></h2>
         <label class="check"><input id="opt-read" type="checkbox"> <span data-t="optRead"></span></label>
         <p class="hint" data-t="optReadHelp"></p>
         <label for="opt-rate" data-t="optRate"></label>
@@ -877,7 +955,7 @@
         </div>
       </section>
 
-      <section class="panel signed-only" aria-labelledby="sessions-h">
+      <section id="sessions-settings" class="panel signed-only" aria-labelledby="sessions-h">
         <h2 id="sessions-h" data-t="sessionsTitle" tabindex="-1"></h2>
         <p class="meta" data-t="sessionsHelp"></p>
         <div id="sessions"></div>
@@ -905,10 +983,11 @@
         </form>
       </section>
 
-      <section class="panel signed-only wide-col" aria-labelledby="history-h">
-        <h2 id="history-h" data-t="historyTitle"></h2>
+      <section id="history-settings" class="panel signed-only" aria-labelledby="history-h">
+        <h2 id="history-h" data-t="historyTitle" tabindex="-1"></h2>
         <div id="history"></div>
       </section>
+      </div>
     </div>
   </div>
   <!-- Admin (owner only): pilot invites and totals. No messages, places or events are shown here. -->
@@ -1201,7 +1280,7 @@ const T = {
     noVoices: "This browser has no voice for reading aloud in this language.",
     choicesSpoken: "Choices:",
     displayTitle: "Display and reading", displayBtn: "Display",
-    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", toolsLabel: "Page tools", sideLabel: "Your day",
+    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", setGrpAccess: "Accessibility", setGrpDay: "Your day", setGrpPrivacy: "Privacy and data", setGrpAccount: "Account", setBack: "All settings", setDescDisplay: "Text size, contrast and spacing", setDescGaze: "Select with your eyes, a head mouse or one switch", setDescVoice: "Read replies aloud and speak to KIFAA", setDescTravel: "Home address, Telegram and leave-by alerts", setDescCal: "Connect Google Calendar and spot clashes", setDescBrief: "Your plan on Telegram every morning", setDescCmp: "Searches and what KIFAA has learned", setDescHist: "Delete past conversations", setDescDecisions: "Requests you approved or turned down", setDescSessions: "Agents and devices connected to KIFAA", setDescPw: "Set or change your sign-in password", toolsLabel: "Page tools", sideLabel: "Your day",
     todayTitle: "Today", todayEmpty: "Nothing with a time today.", openTitle: "Open tasks",
     leaveBy: "Leave by", driveMin: "min drive",
     heroTitle: "Your day, calmly in order.",
@@ -1588,7 +1667,7 @@ const T = {
     noVoices: "لا يوجد في هذا المتصفح صوت للقراءة بهذه اللغة.",
     choicesSpoken: "الخيارات:",
     displayTitle: "العرض والقراءة", displayBtn: "العرض",
-    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
+    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", setGrpAccess: "إمكانية الوصول", setGrpDay: "يومك", setGrpPrivacy: "الخصوصية والبيانات", setGrpAccount: "الحساب", setBack: "كل الإعدادات", setDescDisplay: "حجم النص والتباين والمسافات", setDescGaze: "اختر بعينيك أو بمؤشر الرأس أو بمفتاح واحد", setDescVoice: "قراءة الردود بصوت عالٍ والتحدث إلى كفاءة", setDescTravel: "عنوان المنزل وتيليجرام وتنبيهات وقت المغادرة", setDescCal: "ربط تقويم Google وكشف التعارضات", setDescBrief: "خطة يومك على تيليجرام كل صباح", setDescCmp: "عمليات البحث وما تعلّمته كفاءة", setDescHist: "حذف المحادثات السابقة", setDescDecisions: "الطلبات التي وافقت عليها أو رفضتها", setDescSessions: "الوكلاء والأجهزة المتصلة بكفاءة", setDescPw: "تعيين كلمة مرور الدخول أو تغييرها", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
     todayTitle: "اليوم", todayEmpty: "لا شيء بوقت محدد اليوم.", openTitle: "مهام مفتوحة",
     leaveBy: "اخرج قبل", driveMin: "دقيقة بالسيارة",
     heroTitle: "يومك، مرتّب بهدوء.",
@@ -2105,6 +2184,7 @@ function renderView() {
   $("app").classList.toggle("hidden", inviteOpen || settings || compare || admin || demo || !signedIn);
   $("signin").classList.toggle("hidden", inviteOpen || settings || demo || signedIn);
   document.querySelectorAll(".signed-only").forEach((n) => n.classList.toggle("hidden", !signedIn));
+  settingsSync(settings);
   $("settings-btn").classList.toggle("hidden", settings);
   $("home-btn").classList.toggle("hidden", view === "home");
   $("compare-btn").classList.toggle("hidden", compare || !signedIn);
@@ -2122,6 +2202,61 @@ function showView(v) {
   else if (signedInUser) $("chat-h").focus();
   window.scrollTo(0, 0);
 }
+// ---------- Settings: a list of sections; one opens at a time ----------
+const SET_KEY = "kifaa-settings-section";
+let setWasOpen = false;
+const setCompact = () => matchMedia("(max-width: 52rem)").matches || document.documentElement.dataset.size === "xlarge";
+const setVisible = (sec) => { const n = document.getElementById(sec); return !!n && !n.classList.contains("hidden"); };
+function setCurrent() { return sessionStorage.getItem(SET_KEY) || "display-settings"; }
+function markSection(sec) {
+  if (!setVisible(sec)) sec = "display-settings";
+  document.querySelectorAll(".set-panes > section").forEach((n) => n.classList.toggle("active", n.id === sec));
+  document.querySelectorAll(".set-item").forEach((b) => { if (b.dataset.pane === sec) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  sessionStorage.setItem(SET_KEY, sec);
+  return sec;
+}
+function setLayout() { $("settings-shell").classList.toggle("compact", setCompact()); }
+// Called by renderView: on entering Settings, phones start at the list; otherwise keep the open section valid.
+function settingsSync(open) {
+  if (!open) { setWasOpen = false; return; }
+  setLayout();
+  markSection(setCurrent());
+  if (!setWasOpen) $("settings-shell").dataset.mode = setCompact() ? "list" : "detail";
+  setWasOpen = true;
+}
+// Open one section (from the list, or from elsewhere on the page) and move focus to its heading.
+function openSection(sec, focus = true) {
+  sec = markSection(sec);
+  $("settings-shell").dataset.mode = "detail";
+  if (setCompact()) window.scrollTo(0, 0);
+  if (focus) document.getElementById(sec).querySelector("h2").focus();
+  return sec;
+}
+document.querySelectorAll(".set-item").forEach((b) => {
+  // the section's icon, larger, in its header
+  const ico = document.createElement("span");
+  ico.className = "set-head-ico"; ico.setAttribute("aria-hidden", "true");
+  ico.innerHTML = b.querySelector(".set-ico").innerHTML;
+  document.getElementById(b.dataset.pane).prepend(ico);
+  b.addEventListener("click", () => openSection(b.dataset.pane));
+});
+// Up/Down (and Home/End) move between the items of the list
+document.querySelector(".set-nav").addEventListener("keydown", (e) => {
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+  const items = [...document.querySelectorAll(".set-item")].filter((b) => b.offsetParent !== null);
+  const i = items.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  const n = e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+  items[n].focus();
+});
+$("set-back").addEventListener("click", () => {
+  $("settings-shell").dataset.mode = "list";
+  const b = document.querySelector('.set-item[aria-current="true"]');
+  if (b) b.focus();
+});
+matchMedia("(max-width: 52rem)").addEventListener("change", () => { if (view === "settings") setLayout(); });
+new MutationObserver(() => { if (view === "settings") setLayout(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-size"] });
 $("settings-btn").addEventListener("click", () => showView("settings"));
 $("home-btn").addEventListener("click", () => showView("home"));
 $("compare-btn").addEventListener("click", () => showView("compare"));
@@ -3260,7 +3395,7 @@ async function loadCalendar() {
   if (calNotice) {
     const n = calNotice; calNotice = null;
     say(t(n === "connected" ? "calConnected" : n === "denied" ? "calDenied" : "calError"), n !== "connected");
-    if (view === "settings") $("cal-h").focus();
+    if (view === "settings") openSection("calendar-settings");
   }
 }
 $("cal-connect").addEventListener("click", () => busy([$("cal-connect")], async () => {
@@ -3468,7 +3603,7 @@ $("invite-signin").addEventListener("click", () => closeInvite(true));
 // Password: invited people arrive through a one-time link and have no password yet.
 function goToPassword() {
   showView("settings");
-  $("password-settings").scrollIntoView({ block: "start" });
+  openSection("password-settings", false);
   $("pw-new").focus();
 }
 $("welcome-pw").addEventListener("click", goToPassword);
@@ -4536,7 +4671,7 @@ $("cam-hide-preview").addEventListener("change", (e) => {
 });
 $("gaze-try-btn").addEventListener("click", () => {
   showView("settings");
-  $("gaze-settings").scrollIntoView({ block: "start" });
+  openSection("gaze-settings", false);
   const radio = document.querySelector('input[name="gmode"][value="camera"]');
   if (gaze.mode !== "camera") { radio.checked = true; radio.dispatchEvent(new Event("change", { bubbles: true })); }
   else if (!cam.stream) startCamera();
