@@ -327,6 +327,29 @@
 
   .features { margin-top: 3rem; }
   .features > h2 { text-align: center; margin-bottom: 1.4rem; }
+  /* Scam protection (2026-12) */
+  .scam-band { margin: 2.5rem 0; padding: 1.75rem 1.5rem; border-radius: 24px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px -18px rgba(30, 58, 95, .35); }
+  .scam-band-head { display: flex; gap: 1rem; align-items: flex-start; }
+  .scam-band-head p { margin: 0; max-width: 46rem; }
+  @media (max-width: 40rem) { .scam-band-head { flex-direction: column; gap: .75rem; } .scam-band { padding: 1.4rem 1.1rem; } }
+  .scam-band h2 { margin: 0 0 .35rem; }
+  .scam-shield { flex: none; width: 3.1rem; height: 3.1rem; border-radius: 14px; background: var(--accent); color: #e0ad4f; display: grid; place-items: center; }
+  .scam-shield svg { width: 1.7rem; height: 1.7rem; }
+  .scam-steps { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .9rem; counter-reset: sb; }
+  .scam-steps li { counter-increment: sb; position: relative; display: grid; gap: .25rem; padding: .9rem 1rem; padding-inline-start: 3rem; border-radius: 16px; background: var(--gold-soft); }
+  .scam-steps li::before { content: counter(sb); position: absolute; inset-inline-start: .85rem; top: .9rem; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: .85rem; font-weight: 700; }
+  html.hc .scam-steps li, html.hc .scam-box, html.hc .tip-box { background: var(--card); border: 2px solid var(--ink); }
+  html.hc .scam-shield { background: var(--ink); color: var(--card); }
+  .phrases .scam-phrase { display: inline-flex; align-items: center; gap: .4rem; border-color: var(--accent); background: var(--card); font-weight: 600; }
+  .phrases .scam-phrase svg { width: 1.1rem; height: 1.1rem; }
+  .scam-box, .tip-box { display: grid; gap: .5rem; margin: 0 0 .9rem; padding: .9rem 1rem; border: 1.5px solid var(--gold); border-radius: var(--radius); background: var(--gold-soft); }
+  .scam-box textarea { width: 100%; box-sizing: border-box; font: inherit; }
+  .scam-box .meta, .tip-box ul { margin: 0; }
+  .tip-box { margin-top: 1.25rem; }
+  .tip-box h3 { margin: 0; }
+  .tip-box li, .safe-list li { margin: .3rem 0; }
+  .safe-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+  .safe-fields input { width: 100%; box-sizing: border-box; }
   .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
   .feat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem; transition: transform .15s, box-shadow .15s; }
   .feat:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -22px rgba(28, 36, 48, .5); }
@@ -556,6 +579,7 @@
           <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2.2 1.6-3 4.2-3 7.5h3"/></svg></span><span data-t="chipDine"></span></li>
           <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M5 10.5l2 1.3M19 10.5l-2 1.3"/></svg></span><span data-t="chipBrief"></span></li>
           <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span data-t="chipVoice"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span data-t="chipScam"></span></li>
         </ul>
         <div class="cta-row">
           <button id="demo-cta" type="button" class="primary cta" data-t="demoCta"></button>
@@ -618,6 +642,18 @@
         <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-6 4 6"/></svg></span><h3 data-t="f5T"></h3><p data-t="f5"></p></article>
         <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 data-t="f6T"></h3><p data-t="f6"></p></article>
       </div>
+    </section>
+
+    <section class="scam-band" aria-labelledby="scamband-h">
+      <div class="scam-band-head">
+        <span class="scam-shield" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div><h2 id="scamband-h" data-t="scamBandTitle"></h2><p data-t="scamBandText"></p></div>
+      </div>
+      <ol class="scam-steps">
+        <li><strong data-t="sb1T"></strong><span data-t="sb1"></span></li>
+        <li><strong data-t="sb2T"></strong><span data-t="sb2"></span></li>
+        <li><strong data-t="sb3T"></strong><span data-t="sb3"></span></li>
+      </ol>
     </section>
 
     <div class="pitch">
@@ -817,6 +853,15 @@
         <button id="chat-retry" type="button" class="hidden" data-t="chatRetry"></button>
         <!-- Phrases send a whole request in one action; with no open conversation they start one first. -->
         <div id="phrases" class="phrases hidden" role="group" data-t-label="phrasesLabel"></div>
+        <div id="scam-box" class="scam-box hidden" role="group" aria-labelledby="scam-box-l">
+          <label id="scam-box-l" for="scam-text" data-t="scamLabel"></label>
+          <textarea id="scam-text" rows="4" maxlength="3500" dir="auto"></textarea>
+          <p class="meta" data-t="scamNote"></p>
+          <div class="row">
+            <button id="scam-go" type="button" class="primary" data-t="scamCheck"></button>
+            <button id="scam-cancel" type="button" data-t="scamCancel"></button>
+          </div>
+        </div>
         <!-- The log is not a live region: it is redrawn while KIFAA works. New replies are announced once, below. -->
         <div id="chat-log" class="chat-log" role="region" tabindex="0" data-t-label="chatLogLabel"></div>
         <p id="chat-announce" class="sr-only" aria-live="polite" aria-atomic="true"></p>
@@ -912,6 +957,7 @@
         <div class="set-group signed-only">
           <p class="set-group-h" id="setGrpPrivacy-h" data-t="setGrpPrivacy"></p>
           <ul aria-labelledby="setGrpPrivacy-h">
+            <li class="signed-only"><button type="button" class="set-item" data-pane="safety-settings" aria-controls="safety-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="set-txt"><span class="set-name" data-t="safeTitle"></span><span class="set-desc" data-t="setDescSafe"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
             <li class="signed-only"><button type="button" class="set-item" data-pane="compare-settings" aria-controls="compare-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12.5H7L6 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span><span class="set-txt"><span class="set-name" data-t="cmpTitle"></span><span class="set-desc" data-t="setDescCmp"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
             <li class="signed-only"><button type="button" class="set-item" data-pane="chat-history-settings" aria-controls="chat-history-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/><path d="M12 8v4l2.5 1.5"/></svg></span><span class="set-txt"><span class="set-name" data-t="histTitle"></span><span class="set-desc" data-t="setDescHist"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
             <li class="signed-only"><button type="button" class="set-item" data-pane="history-settings" aria-controls="history-settings"><span class="set-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg></span><span class="set-txt"><span class="set-name" data-t="historyTitle"></span><span class="set-desc" data-t="setDescDecisions"></span></span><span class="set-chev" aria-hidden="true"></span></button></li>
@@ -1058,6 +1104,34 @@
         <p id="brief-status" class="meta" aria-live="polite"></p>
         <div class="row">
           <button id="brief-now" type="button" data-t="briefNow"></button>
+        </div>
+      </section>
+
+      <section id="safety-settings" class="panel signed-only" aria-labelledby="safe-h">
+        <h2 id="safe-h" data-t="safeTitle" tabindex="-1"></h2>
+        <p class="meta" data-t="safeHelp"></p>
+        <label class="check"><input id="safe-on" type="checkbox"> <span data-t="safeOn"></span></label>
+        <p id="safe-status" class="meta" aria-live="polite"></p>
+        <ul class="safe-list">
+          <li data-t="safeL1"></li>
+          <li data-t="safeL2"></li>
+          <li data-t="safeL3"></li>
+        </ul>
+        <h3 data-t="safeTrustedH"></h3>
+        <p class="meta" data-t="safeTrustedHelp"></p>
+        <div class="safe-fields">
+          <div><label for="safe-name" data-t="safeName"></label><input id="safe-name" maxlength="60" autocomplete="off" dir="auto"></div>
+          <div><label for="safe-rel" data-t="safeRel"></label><input id="safe-rel" maxlength="40" autocomplete="off" dir="auto"></div>
+        </div>
+        <div class="row"><button id="safe-save" type="button" class="primary" data-t="safeSave"></button></div>
+        <div class="tip-box">
+          <h3 data-t="safeTipsH"></h3>
+          <ul>
+            <li data-t="safeT1"></li>
+            <li data-t="safeT2"></li>
+            <li data-t="safeT3"></li>
+            <li data-t="safeT4"></li>
+          </ul>
         </div>
       </section>
 
@@ -1419,7 +1493,7 @@ const T = {
     noVoices: "This browser has no voice for reading aloud in this language.",
     choicesSpoken: "Choices:",
     displayTitle: "Display and reading", displayBtn: "Display",
-    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", heroEyebrow: "Personal AI agent · Arabic and English", chipsLabel: "Things you can ask KIFAA", chipPlan: "Plan my day", chipLeave: "When should I leave?", chipClash: "Fix a calendar clash", chipDine: "Compare dinner spots", chipBrief: "Morning brief on Telegram", chipVoice: "Speak, or use your eyes", heroSignIn: "I have an account", showTitle: "One conversation, start to finish", showText: "Ask in your own words. KIFAA checks your day and the traffic, then asks before it changes anything.", show1T: "You ask", show1: "Type, speak, or choose with your eyes.", show2T: "KIFAA plans", show2: "It reads your saved tasks and calendar, and checks live traffic.", show3T: "You decide", show3: "Nothing is changed or sent until you approve it.", mockUser: "Dentist at 4 today. When should I leave?", mockKifaa: "Traffic is heavy on Al Khail Road. Leave by 3:25 to arrive at 3:50. Your 3:30 call clashes. Should I move it to 5:00?", mockApproveTitle: "Needs your approval", mockApproveItem: "Move “Team call” to 5:00 PM today", mockYes: "Approve", mockNo: "Not now", mockCaption: "Example conversation", featTitle: "What KIFAA does for you", f1T: "Leave on time", f1: "Live traffic checks before each event, with Telegram alerts if things change.", f2T: "Your calendar, untangled", f2: "Spots clashes in Google Calendar and fixes them once you approve.", f3T: "A morning brief", f3: "Your day, leave-by times and one suggestion, every morning on Telegram.", f4T: "Compare before you choose", f4: "Restaurants and hotels side by side, explained in plain words.", f5T: "Made for every ability", f5: "Large text, high contrast, voice, eye gaze and single-switch control.", f6T: "Private by design", f6: "You approve every action, see every decision, and can delete your data.", endTitle: "Ready to put your day in order?", endText: "Try the demo in two minutes, or sign in if you've been invited.", footTag: "KIFAA: a personal AI agent that asks first.", setGrpAccess: "Accessibility", setGrpDay: "Your day", setGrpPrivacy: "Privacy and data", setGrpAccount: "Account", setBack: "All settings", setDescDisplay: "Text size, contrast and spacing", setDescGaze: "Select with your eyes, a head mouse or one switch", setDescVoice: "Read replies aloud and speak to KIFAA", setDescTravel: "Home address, Telegram and leave-by alerts", setDescCal: "Connect Google Calendar and spot clashes", setDescBrief: "Your plan on Telegram every morning", setDescCmp: "Searches and what KIFAA has learned", setDescHist: "Delete past conversations", setDescDecisions: "Requests you approved or turned down", setDescSessions: "Agents and devices connected to KIFAA", setDescPw: "Set or change your sign-in password", toolsLabel: "Page tools", sideLabel: "Your day",
+    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", heroEyebrow: "Personal AI agent · Arabic and English", chipsLabel: "Things you can ask KIFAA", chipPlan: "Plan my day", chipLeave: "When should I leave?", chipClash: "Fix a calendar clash", chipDine: "Compare dinner spots", chipBrief: "Morning brief on Telegram", chipVoice: "Speak, or use your eyes", heroSignIn: "I have an account", showTitle: "One conversation, start to finish", showText: "Ask in your own words. KIFAA checks your day and the traffic, then asks before it changes anything.", show1T: "You ask", show1: "Type, speak, or choose with your eyes.", show2T: "KIFAA plans", show2: "It reads your saved tasks and calendar, and checks live traffic.", show3T: "You decide", show3: "Nothing is changed or sent until you approve it.", mockUser: "Dentist at 4 today. When should I leave?", mockKifaa: "Traffic is heavy on Al Khail Road. Leave by 3:25 to arrive at 3:50. Your 3:30 call clashes. Should I move it to 5:00?", mockApproveTitle: "Needs your approval", mockApproveItem: "Move “Team call” to 5:00 PM today", mockYes: "Approve", mockNo: "Not now", mockCaption: "Example conversation", featTitle: "What KIFAA does for you", f1T: "Leave on time", f1: "Live traffic checks before each event, with Telegram alerts if things change.", f2T: "Your calendar, untangled", f2: "Spots clashes in Google Calendar and fixes them once you approve.", f3T: "A morning brief", f3: "Your day, leave-by times and one suggestion, every morning on Telegram.", f4T: "Compare before you choose", f4: "Restaurants and hotels side by side, explained in plain words.", f5T: "Made for every ability", f5: "Large text, high contrast, voice, eye gaze and single-switch control.", f6T: "Private by design", f6: "You approve every action, see every decision, and can delete your data.", endTitle: "Ready to put your day in order?", endText: "Try the demo in two minutes, or sign in if you've been invited.", footTag: "KIFAA: a personal AI agent that asks first.", chipScam: "Is this a scam?", scamBandTitle: "Protection from scams", scamBandText: "Scammers target people of every age and background, and they are good at looking legitimate. KIFAA helps you spot a scam, stop in time, and know what to do if something goes wrong.", sb1T: "Spot it", sb1: "Paste a message or describe a call. KIFAA points out the warning signs in plain words.", sb2T: "Pause first", sb2: "With scam protection on, KIFAA checks who asked before anything involving money or personal details, and can suggest asking someone you trust.", sb3T: "Know what to do", sb3: "Clear next steps: call your bank on the number you trust, block a card, and report it to the police in the UAE.", safeTitle: "Scam protection", setDescSafe: "Extra checks before money or personal details", safeHelp: "Scams target people of every age, and today's scams look convincing. With this on, KIFAA takes extra care for you.", safeOn: "Turn on scam protection", safeStateOn: "On: KIFAA takes extra care before money, personal details and links.", safeStateOff: "Off. KIFAA still warns you about obvious scams.", safeL1: "Before anything that involves money, personal details or a link, KIFAA pauses and asks who requested it.", safeL2: "If you mention a call or message asking for money or codes, KIFAA checks it for warning signs.", safeL3: "KIFAA can suggest checking with someone you trust first. It never contacts them itself.", safeTrustedH: "Someone you trust (optional)", safeTrustedHelp: "A first name and relationship only, so KIFAA can say \u201cYou could check with Sara first.\u201d No phone number is saved, and KIFAA never contacts them.", safeName: "First name", safeRel: "Relationship, for example daughter or friend", safeSave: "Save", safeSaved: "Scam protection saved.", safeNameBad: "Please enter a first name and relationship only, without numbers or links.", safeTipsH: "Good to know", safeT1: "KIFAA, your bank and the police will never ask for a one-time code (OTP), PIN or password.", safeT2: "Be careful with pressure to act now, prizes you never entered, and payment by gift cards or transfers to personal accounts.", safeT3: "To check a message, call the organisation on a number you already trust, not the one in the message.", safeT4: "Already paid or shared a code? Call your bank on the number on your card to block it, then report it: Dubai Police eCrime (ecrimehub.gov.ae) or the Dubai Police app, or the Abu Dhabi Police Aman service. If you are in danger, call 999.", scamBtn: "Is this a scam?", scamLabel: "Paste the message, or describe the call or offer", scamNote: "Don't paste codes, PINs or card numbers. KIFAA doesn't open links or call numbers in the message.", scamCheck: "Check it", scamCancel: "Cancel", scamAsk: "Is this a scam? Here is the message:", setGrpAccess: "Accessibility", setGrpDay: "Your day", setGrpPrivacy: "Privacy and data", setGrpAccount: "Account", setBack: "All settings", setDescDisplay: "Text size, contrast and spacing", setDescGaze: "Select with your eyes, a head mouse or one switch", setDescVoice: "Read replies aloud and speak to KIFAA", setDescTravel: "Home address, Telegram and leave-by alerts", setDescCal: "Connect Google Calendar and spot clashes", setDescBrief: "Your plan on Telegram every morning", setDescCmp: "Searches and what KIFAA has learned", setDescHist: "Delete past conversations", setDescDecisions: "Requests you approved or turned down", setDescSessions: "Agents and devices connected to KIFAA", setDescPw: "Set or change your sign-in password", toolsLabel: "Page tools", sideLabel: "Your day",
     todayTitle: "Today", todayEmpty: "Nothing with a time today.", openTitle: "Open tasks",
     leaveBy: "Leave by", driveMin: "min drive",
     heroTitle: "Your day, calmly in order.",
@@ -1806,7 +1880,7 @@ const T = {
     noVoices: "لا يوجد في هذا المتصفح صوت للقراءة بهذه اللغة.",
     choicesSpoken: "الخيارات:",
     displayTitle: "العرض والقراءة", displayBtn: "العرض",
-    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", heroEyebrow: "وكيل ذكاء اصطناعي شخصي · بالعربية والإنجليزية", chipsLabel: "أمثلة لما يمكنك طلبه من كفاءة", chipPlan: "خطّط يومي", chipLeave: "متى أخرج؟", chipClash: "حلّ تعارضًا في التقويم", chipDine: "قارن أماكن العشاء", chipBrief: "ملخص الصباح على تيليجرام", chipVoice: "تحدّث أو استخدم عينيك", heroSignIn: "لدي حساب", showTitle: "محادثة واحدة، من البداية إلى النهاية", showText: "اطلب بكلماتك. يراجع كفاءة يومك وحركة المرور، ثم يستأذنك قبل أن يغيّر أي شيء.", show1T: "أنت تطلب", show1: "اكتب أو تحدّث أو اختر بعينيك.", show2T: "كفاءة يخطط", show2: "يقرأ مهامك المحفوظة وتقويمك، ويتحقق من حركة المرور الحية.", show3T: "أنت تقرّر", show3: "لا يتغيّر شيء ولا يُرسَل حتى توافق عليه.", mockUser: "عندي طبيب الأسنان الساعة 4 اليوم. متى أخرج؟", mockKifaa: "الازدحام شديد على شارع الخيل. اخرج قبل 3:25 لتصل 3:50. مكالمتك الساعة 3:30 تتعارض معه. هل أنقلها إلى 5:00؟", mockApproveTitle: "يحتاج موافقتك", mockApproveItem: "نقل «مكالمة الفريق» إلى 5:00 مساءً اليوم", mockYes: "موافقة", mockNo: "ليس الآن", mockCaption: "محادثة توضيحية", featTitle: "ماذا يفعل كفاءة لك", f1T: "اخرج في الوقت", f1: "فحص حيّ لحركة المرور قبل كل موعد، وتنبيهات على تيليجرام إذا تغيّر شيء.", f2T: "تقويمك بلا تشابك", f2: "يكتشف التعارضات في تقويم Google ويصلحها بعد موافقتك.", f3T: "ملخص الصباح", f3: "يومك ومواعيد الخروج واقتراح واحد، كل صباح على تيليجرام.", f4T: "قارن قبل أن تختار", f4: "المطاعم والفنادق جنبًا إلى جنب، مع شرح بكلمات بسيطة.", f5T: "مصمم لكل القدرات", f5: "نص كبير وتباين عالٍ وصوت وتحكم بالنظر وبمفتاح واحد.", f6T: "الخصوصية بالتصميم", f6: "توافق على كل إجراء، وترى كل قرار، ويمكنك حذف بياناتك.", endTitle: "جاهز لترتيب يومك؟", endText: "جرّب العرض في دقيقتين، أو سجّل الدخول إذا وصلتك دعوة.", footTag: "كفاءة: وكيل ذكاء اصطناعي شخصي يستأذنك أولًا.", setGrpAccess: "إمكانية الوصول", setGrpDay: "يومك", setGrpPrivacy: "الخصوصية والبيانات", setGrpAccount: "الحساب", setBack: "كل الإعدادات", setDescDisplay: "حجم النص والتباين والمسافات", setDescGaze: "اختر بعينيك أو بمؤشر الرأس أو بمفتاح واحد", setDescVoice: "قراءة الردود بصوت عالٍ والتحدث إلى كفاءة", setDescTravel: "عنوان المنزل وتيليجرام وتنبيهات وقت المغادرة", setDescCal: "ربط تقويم Google وكشف التعارضات", setDescBrief: "خطة يومك على تيليجرام كل صباح", setDescCmp: "عمليات البحث وما تعلّمته كفاءة", setDescHist: "حذف المحادثات السابقة", setDescDecisions: "الطلبات التي وافقت عليها أو رفضتها", setDescSessions: "الوكلاء والأجهزة المتصلة بكفاءة", setDescPw: "تعيين كلمة مرور الدخول أو تغييرها", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
+    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", heroEyebrow: "وكيل ذكاء اصطناعي شخصي · بالعربية والإنجليزية", chipsLabel: "أمثلة لما يمكنك طلبه من كفاءة", chipPlan: "خطّط يومي", chipLeave: "متى أخرج؟", chipClash: "حلّ تعارضًا في التقويم", chipDine: "قارن أماكن العشاء", chipBrief: "ملخص الصباح على تيليجرام", chipVoice: "تحدّث أو استخدم عينيك", heroSignIn: "لدي حساب", showTitle: "محادثة واحدة، من البداية إلى النهاية", showText: "اطلب بكلماتك. يراجع كفاءة يومك وحركة المرور، ثم يستأذنك قبل أن يغيّر أي شيء.", show1T: "أنت تطلب", show1: "اكتب أو تحدّث أو اختر بعينيك.", show2T: "كفاءة يخطط", show2: "يقرأ مهامك المحفوظة وتقويمك، ويتحقق من حركة المرور الحية.", show3T: "أنت تقرّر", show3: "لا يتغيّر شيء ولا يُرسَل حتى توافق عليه.", mockUser: "عندي طبيب الأسنان الساعة 4 اليوم. متى أخرج؟", mockKifaa: "الازدحام شديد على شارع الخيل. اخرج قبل 3:25 لتصل 3:50. مكالمتك الساعة 3:30 تتعارض معه. هل أنقلها إلى 5:00؟", mockApproveTitle: "يحتاج موافقتك", mockApproveItem: "نقل «مكالمة الفريق» إلى 5:00 مساءً اليوم", mockYes: "موافقة", mockNo: "ليس الآن", mockCaption: "محادثة توضيحية", featTitle: "ماذا يفعل كفاءة لك", f1T: "اخرج في الوقت", f1: "فحص حيّ لحركة المرور قبل كل موعد، وتنبيهات على تيليجرام إذا تغيّر شيء.", f2T: "تقويمك بلا تشابك", f2: "يكتشف التعارضات في تقويم Google ويصلحها بعد موافقتك.", f3T: "ملخص الصباح", f3: "يومك ومواعيد الخروج واقتراح واحد، كل صباح على تيليجرام.", f4T: "قارن قبل أن تختار", f4: "المطاعم والفنادق جنبًا إلى جنب، مع شرح بكلمات بسيطة.", f5T: "مصمم لكل القدرات", f5: "نص كبير وتباين عالٍ وصوت وتحكم بالنظر وبمفتاح واحد.", f6T: "الخصوصية بالتصميم", f6: "توافق على كل إجراء، وترى كل قرار، ويمكنك حذف بياناتك.", endTitle: "جاهز لترتيب يومك؟", endText: "جرّب العرض في دقيقتين، أو سجّل الدخول إذا وصلتك دعوة.", footTag: "كفاءة: وكيل ذكاء اصطناعي شخصي يستأذنك أولًا.", chipScam: "هل هذا احتيال؟", scamBandTitle: "حماية من الاحتيال", scamBandText: "يستهدف المحتالون الناس من كل الأعمار والخلفيات، ويجيدون الظهور بمظهر موثوق. يساعدك كفاءة على كشف الاحتيال، والتوقف في الوقت المناسب، ومعرفة ما تفعله إذا حدث خطأ.", sb1T: "اكتشفه", sb1: "الصق رسالة أو صف مكالمة. يشير كفاءة إلى علامات التحذير بكلمات بسيطة.", sb2T: "توقّف أولًا", sb2: "عند تفعيل الحماية من الاحتيال، يتحقق كفاءة ممن طلب قبل أي شيء يتعلق بالمال أو البيانات الشخصية، وقد يقترح أن تستشير شخصًا تثق به.", sb3T: "اعرف ما تفعل", sb3: "خطوات واضحة: اتصل ببنكك على رقم تثق به، وأوقف البطاقة، وأبلغ الشرطة في الإمارات.", safeTitle: "الحماية من الاحتيال", setDescSafe: "تحقق إضافي قبل المال أو البيانات الشخصية", safeHelp: "يستهدف الاحتيال الناس من كل الأعمار، والاحتيال اليوم مقنع جدًا. عند تفعيل هذا الخيار، يتوخى كفاءة حذرًا إضافيًا من أجلك.", safeOn: "تفعيل الحماية من الاحتيال", safeStateOn: "مفعّلة: يتوخى كفاءة حذرًا إضافيًا قبل المال والبيانات الشخصية والروابط.", safeStateOff: "غير مفعّلة. مع ذلك يحذّرك كفاءة من الاحتيال الواضح.", safeL1: "قبل أي شيء يتعلق بالمال أو البيانات الشخصية أو رابط، يتوقف كفاءة ويسألك من طلب ذلك.", safeL2: "إذا ذكرت مكالمة أو رسالة تطلب مالًا أو رموزًا، يفحصها كفاءة بحثًا عن علامات التحذير.", safeL3: "قد يقترح كفاءة أن تستشير شخصًا تثق به أولًا، ولا يتواصل معه بنفسه أبدًا.", safeTrustedH: "شخص تثق به (اختياري)", safeTrustedHelp: "الاسم الأول وصلة القرابة فقط، ليقول كفاءة مثلًا: «يمكنك أن تسأل سارة أولًا». لا يُحفظ أي رقم هاتف، ولا يتواصل كفاءة معه أبدًا.", safeName: "الاسم الأول", safeRel: "صلة القرابة، مثل ابنتي أو صديقي", safeSave: "حفظ", safeSaved: "حُفظت إعدادات الحماية من الاحتيال.", safeNameBad: "يُرجى إدخال الاسم الأول وصلة القرابة فقط، بدون أرقام أو روابط.", safeTipsH: "من المفيد أن تعرف", safeT1: "لن يطلب منك كفاءة أو بنكك أو الشرطة رمز التحقق (OTP) أو الرقم السري أو كلمة المرور أبدًا.", safeT2: "احذر من الضغط للتصرف فورًا، ومن جوائز لم تشارك فيها، ومن الدفع ببطاقات الهدايا أو التحويل إلى حسابات شخصية.", safeT3: "للتحقق من رسالة، اتصل بالجهة على رقم تثق به مسبقًا، وليس الرقم الموجود في الرسالة.", safeT4: "دفعت أو شاركت رمزًا بالفعل؟ اتصل ببنكك على الرقم المكتوب على بطاقتك لإيقافها، ثم أبلغ عبر منصة الجرائم الإلكترونية لشرطة دبي (ecrimehub.gov.ae) أو تطبيق شرطة دبي، أو خدمة «أمان» لشرطة أبوظبي. إذا كنت في خطر، اتصل بالرقم 999.", scamBtn: "هل هذا احتيال؟", scamLabel: "الصق الرسالة، أو صف المكالمة أو العرض", scamNote: "لا تلصق رموزًا أو أرقامًا سرية أو أرقام بطاقات. لا يفتح كفاءة الروابط ولا يتصل بالأرقام الموجودة في الرسالة.", scamCheck: "افحصها", scamCancel: "إلغاء", scamAsk: "هل هذا احتيال؟ هذه هي الرسالة:", setGrpAccess: "إمكانية الوصول", setGrpDay: "يومك", setGrpPrivacy: "الخصوصية والبيانات", setGrpAccount: "الحساب", setBack: "كل الإعدادات", setDescDisplay: "حجم النص والتباين والمسافات", setDescGaze: "اختر بعينيك أو بمؤشر الرأس أو بمفتاح واحد", setDescVoice: "قراءة الردود بصوت عالٍ والتحدث إلى كفاءة", setDescTravel: "عنوان المنزل وتيليجرام وتنبيهات وقت المغادرة", setDescCal: "ربط تقويم Google وكشف التعارضات", setDescBrief: "خطة يومك على تيليجرام كل صباح", setDescCmp: "عمليات البحث وما تعلّمته كفاءة", setDescHist: "حذف المحادثات السابقة", setDescDecisions: "الطلبات التي وافقت عليها أو رفضتها", setDescSessions: "الوكلاء والأجهزة المتصلة بكفاءة", setDescPw: "تعيين كلمة مرور الدخول أو تغييرها", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
     todayTitle: "اليوم", todayEmpty: "لا شيء بوقت محدد اليوم.", openTitle: "مهام مفتوحة",
     leaveBy: "اخرج قبل", driveMin: "دقيقة بالسيارة",
     heroTitle: "يومك، مرتّب بهدوء.",
@@ -2296,6 +2370,7 @@ async function loadAll() {
   if (!compare.error) renderCompare(compare.data || {});
   loadCalendar();
   loadBrief();
+  loadSafety();
 }
 
 function renderCompare(c) {
@@ -2654,12 +2729,35 @@ $("chat-form").addEventListener("submit", (ev) => {
 });
 function renderPhrases() {
   const box = $("phrases");
+  const scam = el("button", { type: "button", id: "scam-btn", class: "scam-phrase", "aria-controls": "scam-box",
+    "aria-expanded": String(!$("scam-box").classList.contains("hidden")) });
+  scam.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.3 3 7.9 7 9.5 4-1.6 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>';
+  scam.append(t("scamBtn"));
+  scam.addEventListener("click", () => scamBox(!!$("scam-box").classList.contains("hidden")));
   box.replaceChildren(...t("ph").map(([label, text]) => {
     const b = el("button", { type: "button", text: label });
     b.addEventListener("click", () => sendChat(text));
     return b;
-  }));
+  }), scam);
 }
+// "Is this a scam?": the user pastes a message; KIFAA gets it as quoted text to check (system prompt §10a).
+function scamBox(open) {
+  $("scam-box").classList.toggle("hidden", !open);
+  if ($("scam-btn")) $("scam-btn").setAttribute("aria-expanded", String(open));
+  if (open) $("scam-text").focus();
+  else { $("scam-text").value = ""; if ($("scam-btn")) $("scam-btn").focus(); }
+}
+$("scam-cancel").addEventListener("click", () => scamBox(false));
+$("scam-box").addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); scamBox(false); } });
+$("scam-go").addEventListener("click", async () => {
+  const text = $("scam-text").value.trim();
+  if (!text) return $("scam-text").focus();
+  await sendChat(t("scamAsk") + "\n\n\"\"\"\n" + text + "\n\"\"\"");
+  if (!$("chat-status").textContent) {   // sent: clear and close (on an error the text stays to retry)
+    $("scam-text").value = ""; $("scam-box").classList.add("hidden");
+    if ($("scam-btn")) $("scam-btn").setAttribute("aria-expanded", "false");
+  }
+});
 document.addEventListener("keydown", (ev) => {
   if (ev.key === "Escape" && tts.ok && speechSynthesis.speaking && !ev.target.closest(".confirm-box")) stopSpeaking();
 });
@@ -3602,6 +3700,31 @@ async function saveBrief() {
   say(t("briefSaved"));
 }
 $("brief-on").addEventListener("change", saveBrief);
+
+// Scam protection: the switch and an optional trusted person (first name and relationship only).
+function renderSafety(d) {
+  $("safe-on").checked = !!d.scam_guard;
+  if (document.activeElement !== $("safe-name")) $("safe-name").value = d.trusted_name || "";
+  if (document.activeElement !== $("safe-rel")) $("safe-rel").value = d.trusted_relation || "";
+  $("safe-status").textContent = t(d.scam_guard ? "safeStateOn" : "safeStateOff");
+}
+async function loadSafety() {
+  const { data, error } = await db.rpc("get_safety_prefs");
+  if (!error && data) renderSafety(data);
+}
+const notAName = (v) => /[0-9\u0660-\u0669]{4,}|[@/:]|www\.|https?/i.test(v);
+async function saveSafety() {
+  const name = $("safe-name").value.trim(), rel = $("safe-rel").value.trim();
+  if (notAName(name) || notAName(rel)) { say(t("safeNameBad"), true); $("safe-name").focus(); return; }
+  await busy([$("safe-save"), $("safe-on")], async () => {
+    const { data, error } = await db.rpc("set_safety_prefs", { p_scam_guard: $("safe-on").checked, p_trusted_name: name || null, p_trusted_relation: rel || null });
+    if (error) { say(errMsg(error), true); return loadSafety(); }
+    renderSafety(data);
+    say(t("safeSaved"));
+  });
+}
+$("safe-on").addEventListener("change", saveSafety);
+$("safe-save").addEventListener("click", saveSafety);
 $("brief-time").addEventListener("change", saveBrief);
 $("brief-now").addEventListener("click", async () => {
   await busy([$("brief-now")], async () => {
