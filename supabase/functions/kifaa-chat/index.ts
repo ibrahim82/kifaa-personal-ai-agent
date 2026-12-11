@@ -69,6 +69,7 @@ const TAG = /^\[channel:[^\]\n]{0,200}\]\s*/;
 //   input: "voice" when the message was dictated; stt_confidence 0..1 when the user sent it without editing.
 //   output: "speech" when the page reads KIFAA's replies aloud.
 //   format: "plain" when the user turned on plain language (short sentences, one question at a time).
+//   scam_guard: "on" is added in the send action when the user turned on scam protection in Settings.
 //   channel: "gaze" when the page's gaze mode is on (dwell or switch); input is then "button" (an answer choice or
 //   quick phrase) or "keyboard" (the on-screen keyboard), and lang is "ar" or "en".
 function channelTag(body: any): string {
@@ -314,9 +315,12 @@ Deno.serve(async (req) => {
       const text = typeof body.text === "string" ? body.text.trim() : "";
       if (!text || text.length > MAX_TEXT) return json(req, 400, { error: "bad_text", max: MAX_TEXT });
       if (conv.status !== "active" || !conv.anthropic_session_id) return json(req, 409, { error: "conversation_closed" });
+      // Scam protection is read from the user's saved setting here, not from the page, so every client gets it.
+      const { data: safety } = await db.from("safety_prefs").select("scam_guard").eq("user_id", userId).maybeSingle();
+      const guard = safety?.scam_guard ? " | scam_guard: on" : "";
       try {
         await anthropic.beta.sessions.events.send(conv.anthropic_session_id, {
-          events: [{ type: "user.message", content: [{ type: "text", text: `[channel: ${channelTag(body)} | sent_at: ${sentAt(conv.timezone)}${voiceTag(body)}] ${text}` }] }],
+          events: [{ type: "user.message", content: [{ type: "text", text: `[channel: ${channelTag(body)} | sent_at: ${sentAt(conv.timezone)}${voiceTag(body)}${guard}] ${text}` }] }],
         } as any);
       } catch (err: any) {
         if (err?.status === 400) return json(req, 409, { error: "cannot_send", detail: "budget_or_waiting" });
