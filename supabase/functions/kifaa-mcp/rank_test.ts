@@ -72,5 +72,6 @@ check("noon link", links.noon("air fryer").startsWith("https://www.noon.com/uae-
 check("booking link dates", /checkin=2026-12-20.*checkout=2026-12-22.*group_adults=2/.test(
   links.booking("Rove Downtown", "Dubai", "2026-12-20", "2026-12-22", 2)));
 
+check("free place scores best on value", (() => { const r = rank([c("free", 1, 4.2, 900, 0, "italian"), c("paid", 0, 4.2, 900, 4, "italian")], none); return r.ranked[0].ref === "google_places:free"; })());
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) throw new Error("tests failed");

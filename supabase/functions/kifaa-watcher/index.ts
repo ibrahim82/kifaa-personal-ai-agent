@@ -54,6 +54,7 @@ async function computeRoute(origin: string, destination: string, lang: string): 
       "X-Goog-Api-Key": MAPS_KEY,
       "X-Goog-FieldMask": "routes.duration,routes.staticDuration,routes.distanceMeters",
     },
+    signal: AbortSignal.timeout(10000),
     body: JSON.stringify({
       origin: { address: origin },
       destination: { address: destination },
@@ -80,6 +81,7 @@ async function computeRoute(origin: string, destination: string, lang: string): 
 async function telegram(method: string, payload: Record<string, unknown>) {
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
     method: "POST",
+    signal: AbortSignal.timeout(10000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
@@ -458,7 +460,8 @@ Deno.serve(async (req) => {
       const body = await req.json().catch(() => ({}));
       if (body?.action === "setup_telegram") return await setupTelegram();
       if (body?.action === "check_maps") return await checkMaps();
-      return await tick();
+      if (body?.action === "tick") return await tick();
+      return json({ error: "unknown action" }, 400);
     }
     if (tg) {
       if (!same(tg, await secret("kifaa_telegram_webhook_secret"))) return json({ error: "unauthorized" }, 401);

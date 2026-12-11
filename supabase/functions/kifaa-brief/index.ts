@@ -240,7 +240,8 @@ Deno.serve(async (req) => {
     if (!cron || !same(cron, await secret())) return json({ error: "unauthorized" }, 401);
     const body = await req.json().catch(() => ({}));
     if (body?.action === "preview_sample") return await previewSample(body.lang === "ar" ? "ar" : "en");
-    return await tick();
+    if (body?.action === "tick") return await tick();
+    return json({ error: "unknown action" }, 400);
   } catch (e) {
     console.error("kifaa-brief failed", e instanceof Error ? e.name : "error");
     return json({ error: "internal" }, 500);
