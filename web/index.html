@@ -414,6 +414,50 @@
   .side .panel:has(#pending > article) { border: 2px solid var(--gold); background: var(--gold-soft); }
   #judge, #welcome { border-radius: 16px; padding: .75rem 1rem; }
   #judge h2, #welcome h2 { font-size: 1.05rem; }
+  /* Calm chat look (2026-12): a narrow centred conversation, replies as plain text, a quiet day panel. */
+  .home-main { max-width: 50rem; width: 100%; margin-inline: auto; }
+  .home-grid { gap: 2rem; }
+  @media (min-width: 60.01rem) { html:not([data-size]) .home-grid, html[data-size="normal"] .home-grid { grid-template-columns: minmax(0, 1fr) 19rem; } }
+  .chat-card, .chat-empty .chat-card { background: transparent; border: 0; box-shadow: none; padding: 0; }
+  .chat-head { padding-bottom: .5rem; border-bottom: 1px solid var(--line); margin-bottom: .5rem; }
+  .chat-head h2 { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .chat-title .logo-mark { width: 1.6rem; height: 1.6rem; border-radius: 8px; }
+  #chat-new { border-radius: 99px; }
+  /* Start screen: logo and greeting on one line, centred. */
+  .chat-empty .home-hero { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: .6rem .9rem; padding: 3.5rem 1rem 1.4rem; }
+  .chat-empty .hero-mark { width: 2.9rem; height: 2.9rem; border-radius: 14px; box-shadow: none; }
+  .chat-empty .home-hero .hello { font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 400; }
+  .hero-ask { display: none; }
+  .chat-empty .home-hero .banner { flex-basis: 100%; max-width: 36rem; margin: .4rem auto 0; text-align: center; }
+  /* Messages: replies are plain reading text; your messages sit in a soft box. */
+  .chat-log { max-height: calc(100vh - 17rem); min-height: 0; gap: 1.4rem; padding: .5rem .25rem 1rem; }
+  .msg-wrap { max-width: 100%; width: 100%; }
+  .msg.kifaa { background: transparent; border: 0; border-radius: 0; padding: 0 .15rem; max-width: 100%;
+    font-family: var(--display); font-size: 1.08rem; line-height: 1.65; }
+  html[lang="ar"] .msg.kifaa { font-family: var(--display-ar); font-size: 1.12rem; line-height: 1.85; }
+  .msg.user { max-width: 80%; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: .65rem 1rem; line-height: 1.5; }
+  .msg-acts { gap: .2rem; opacity: .85; }
+  .msg-acts button, button.speak { min-height: 36px; padding: .15rem .6rem; font-size: .8rem; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 10px; }
+  .msg-acts button:hover, .msg-acts button:focus-visible, .msg-acts button[aria-pressed="true"] { border-color: var(--line); background: var(--card); color: var(--ink); }
+  html.gaze .msg-acts button { min-height: 48px; font-size: .95rem; border-color: var(--line); }
+  html.hc .msg-acts button { border-color: var(--ink); color: var(--ink); }
+  html.hc .msg.kifaa { border-inline-start: 3px solid var(--ink); padding-inline-start: .7rem; }
+  /* Message box: one soft rounded box. */
+  .composer { border-radius: 22px; border-width: 1px; padding: .6rem .7rem .55rem; box-shadow: 0 6px 24px -14px rgba(28, 36, 48, .35); }
+  .composer:focus-within { box-shadow: 0 0 0 2px var(--accent-soft), 0 6px 24px -14px rgba(28, 36, 48, .35); }
+  #chat-send { border-radius: 14px; min-width: 5.5rem; }
+  .composer .row button:not(#chat-send) { border-color: transparent; background: transparent; color: var(--muted); }
+  .composer .row button:not(#chat-send):hover, .composer .row button:not(#chat-send):focus-visible { border-color: var(--line); background: var(--bg); color: var(--ink); }
+  html.hc .composer .row button:not(#chat-send) { border-color: var(--ink); color: var(--ink); }
+  html.gaze .composer .row button:not(#chat-send) { border-color: var(--line); background: var(--card); }
+  button.mic[aria-pressed="true"] { background: var(--bad) !important; color: #fff !important; }
+  .phrases button { border-radius: 12px; font-weight: 500; }
+  /* Day panel: quiet, out of the way. */
+  .side > .panel { background: transparent; box-shadow: none; border: 1px solid var(--line); border-radius: 16px; padding: .9rem 1rem; }
+  .side > .panel h2 { font-size: 1rem; }
+  .side .panel:has(#pending > article) { background: var(--gold-soft); border: 2px solid var(--gold); }
+  html.hc .side > .panel { border: 2px solid var(--ink); }
+  @media (max-width: 60rem) { .home-grid { gap: 1.25rem; } .chat-log { max-height: 70vh; } .chat-empty .home-hero { padding-top: 2rem; } .composer { position: static; } }
   .chat-title { display: flex; align-items: center; gap: .6rem; }
   .chat-title .logo-mark { width: 2.2rem; height: 2.2rem; border-radius: 10px; }
   .chat-card { border-radius: 20px; border-top: 0; box-shadow: 0 18px 44px -30px rgba(28, 36, 48, .5); }
@@ -1477,7 +1521,7 @@ const T = {
     chatDailyLimit: "You've reached today's limit of new conversations. Try again tomorrow.",
     chatCannotSend: "KIFAA can't take a new message right now. If the cost limit was reached, start a new conversation.",
     chatAnthropicAuth: "KIFAA couldn't reach Claude: the Anthropic API key was refused.",
-    chatError: "Something went wrong talking to KIFAA. Try again.", chatRetry: "Try again", chatRetrying: "Connecting to KIFAA…", chatSignedOut: "You're signed out.",
+    chatError: "Something went wrong talking to KIFAA. Try again.", chatRetry: "Try again", chatRetrying: "Connecting to KIFAA…", chatSignedOut: "You're signed out.", signinEnded: "Your sign-in ended (for example, you signed out on another device). Please sign in again.",
     skipChat: "Skip to chat", chatLogLabel: "Conversation with KIFAA", choicesLabel: "Answer choices",
     phrasesLabel: "Quick requests", somethingElse: "Something else…", choiceKey: "Alt+",
     gazeTitle: "Gaze and switch control",
@@ -1864,7 +1908,7 @@ const T = {
     chatDailyLimit: "وصلت إلى حد المحادثات الجديدة لهذا اليوم. حاول غدًا.",
     chatCannotSend: "لا يستطيع كفاءة استقبال رسالة جديدة الآن. إذا بلغت المحادثة حد التكلفة، ابدأ محادثة جديدة.",
     chatAnthropicAuth: "تعذّر على كفاءة الوصول إلى Claude: رُفض مفتاح Anthropic.",
-    chatError: "حدث خطأ أثناء التواصل مع كفاءة. حاول مرة أخرى.", chatRetry: "حاول مرة أخرى", chatRetrying: "جارٍ الاتصال بكفاءة…", chatSignedOut: "أنت غير مسجّل الدخول.",
+    chatError: "حدث خطأ أثناء التواصل مع كفاءة. حاول مرة أخرى.", chatRetry: "حاول مرة أخرى", chatRetrying: "جارٍ الاتصال بكفاءة…", chatSignedOut: "أنت غير مسجّل الدخول.", signinEnded: "انتهى تسجيل دخولك (مثلًا لأنك سجّلت الخروج من جهاز آخر). سجّل الدخول من جديد.",
     skipChat: "انتقل إلى المحادثة", chatLogLabel: "المحادثة مع كفاءة", choicesLabel: "خيارات الرد",
     phrasesLabel: "طلبات سريعة", somethingElse: "شيء آخر…", choiceKey: "Alt+",
     gazeTitle: "التحكم بالنظر والمفتاح",
@@ -2196,6 +2240,21 @@ function fmtTime(iso) {
   }).format(new Date(iso));
 }
 let lastSay = { msg: "", isError: false, key: null };
+// A server refused this page's sign-in (it was ended elsewhere, e.g. by signing out on another device
+// or changing the password). Confirm with the auth server, then show the sign-in form again.
+let signInChecking = false;
+async function checkSignIn() {
+  if (signInChecking) return;
+  signInChecking = true;
+  try {
+    const { error } = await db.auth.getUser();
+    if (error && /session|jwt|token|missing|expired/i.test(error.message || "")) {
+      await db.auth.signOut({ scope: "local" });
+      say(t("signinEnded"), true, "signinEnded");
+    }
+  } catch { /* offline: leave the page as it is */ }
+  finally { signInChecking = false; }
+}
 function say(msg, isError = false, key = null) {
   lastSay = { msg, isError, key };
   const s = $("status");
@@ -2566,6 +2625,7 @@ async function chatCall(body) {
     headers: { "content-type": "application/json", authorization: "Bearer " + token } });
   let out = {};
   try { out = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401) await checkSignIn();
   if (!res.ok) throw Object.assign(new Error(t(CHAT_ERRORS[out.error] || "chatError")), { code: out.error });
   return out;
 }
@@ -3092,6 +3152,7 @@ async function cmpCall(body) {
   } catch { throw Object.assign(new Error(t("cmpvError")), { code: "network" }); }
   let out = {};
   try { out = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401) await checkSignIn();
   if (!res.ok) {
     const key = res.status === 409 ? "cmpvTooMany" : CMP_ERRORS[out.error] || "cmpvError";
     throw Object.assign(new Error(t(key)), { code: out.error });
@@ -3649,6 +3710,7 @@ async function calCall(action) {
   } catch { throw new Error(t("calError")); }
   let out = {};
   try { out = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401) await checkSignIn();
   if (!res.ok) throw Object.assign(new Error(t(out.error === "not_configured" ? "calNotReady" : "calError")), { code: out.error });
   return out;
 }
@@ -3945,6 +4007,7 @@ async function adminCall(body) {
     headers: { "content-type": "application/json", authorization: "Bearer " + token } });
   let out = {};
   try { out = await res.json(); } catch { /* empty body */ }
+  if (res.status === 401) await checkSignIn();
   if (!res.ok) throw Object.assign(new Error(T[lang]["adm_" + out.error] || t("admError")), { code: out.error });
   return out;
 }
