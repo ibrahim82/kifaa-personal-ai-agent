@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>KIFAA approvals</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <style>
   /* KIFAA: "Sand and geometry". Warm sand, ink blue and palm green, with a faint eight-point star
      drawn from Arabic geometric art. All sizes are in rem so the text-size setting scales everything. */
@@ -276,6 +277,92 @@
     border-radius: 99px; padding: .35rem 1rem; border: 1px solid var(--gold); background: var(--gold-soft); color: var(--ink); }
   .set-back-arrow { width: .45rem; height: .45rem; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
   [dir="rtl"] .set-back-arrow { transform: rotate(-135deg); }
+  /* ---------- Logo, landing and home (2026-12 redesign) ---------- */
+  .logo-mark { width: 2.6rem; height: 2.6rem; flex: none; border-radius: 12px; box-shadow: 0 3px 10px rgba(30, 58, 95, .22); }
+  .masthead .tools button { min-height: 42px; padding: .3rem .9rem; border-radius: 99px; font-size: .92rem; background: var(--card); }
+  .eyebrow { display: inline-flex; align-items: center; gap: .5rem; margin: 0 0 1rem; padding: .3rem .85rem .3rem .35rem; border-radius: 99px;
+    background: var(--card); border: 1px solid var(--line); font-size: .86rem; font-weight: 600; color: var(--muted); }
+  .eyebrow-logo { width: 1.6rem; height: 1.6rem; border-radius: 7px; }
+  .hero h2 { font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.08; margin: 0 0 .9rem; letter-spacing: -.01em; }
+  html[lang="ar"] .hero h2 { line-height: 1.35; letter-spacing: 0; }
+  .hero .hero-text { font-size: 1.12rem; max-width: 34rem; }
+  .chips { list-style: none; margin: 1.1rem 0 .2rem; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; max-width: 38rem; }
+  .chips li { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .8rem .35rem .4rem; border-radius: 99px;
+    background: var(--card); border: 1px solid var(--line); font-size: .9rem; font-weight: 600; }
+  .chip-ico, .feat-ico { display: grid; place-items: center; color: var(--gold); }
+  .chip-ico { width: 1.75rem; height: 1.75rem; border-radius: 99px; background: var(--gold-soft); }
+  .chip-ico svg, .feat-ico svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  button.ghost { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); font-weight: 600; }
+  button.ghost:hover { background: var(--accent-soft); }
+  .judge-note { border-inline-start: 3px solid var(--gold); padding-inline-start: .7rem; max-width: 34rem; }
+  .signin-wrap > .card { box-shadow: 0 18px 40px -24px rgba(28, 36, 48, .45); border-radius: 18px; padding: 1.4rem; }
+
+  .showcase { margin-top: 3rem; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); gap: 2rem; align-items: center;
+    padding: 2rem; border-radius: 22px; background: var(--card) var(--pattern); border: 1px solid var(--line); }
+  @media (max-width: 52rem) { .showcase { grid-template-columns: minmax(0, 1fr); padding: 1.25rem; } }
+  html[data-size] .showcase { grid-template-columns: minmax(0, 1fr); }
+  .showcase h2, .features > h2, .end-band h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); line-height: 1.2; margin: 0 0 .6rem; }
+  .show-copy > p { color: var(--muted); font-size: 1.05rem; max-width: 32rem; }
+  .show-steps { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: .9rem; }
+  .show-steps li { display: flex; gap: .8rem; align-items: flex-start; }
+  .show-steps b { display: block; }
+  .show-steps li > span:last-child > span { color: var(--muted); }
+  .step-n { flex: none; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--accent-ink);
+    font-weight: 700; font-size: .9rem; }
+  .mock-chat { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 1rem; box-shadow: 0 24px 50px -30px rgba(28, 36, 48, .55); }
+  .mock-top { display: flex; align-items: center; gap: .5rem; font-weight: 700; padding-bottom: .7rem; margin-bottom: .8rem; border-bottom: 1px solid var(--line); }
+  .mock-avatar { width: 1.9rem; height: 1.9rem; border-radius: 9px; }
+  .mock-dot { width: .55rem; height: .55rem; border-radius: 99px; background: var(--green); margin-inline-start: auto; }
+  .mock-msg { margin: 0 0 .65rem; padding: .65rem .85rem; border-radius: 14px; max-width: 88%; font-size: .95rem; line-height: 1.45; }
+  .mock-msg.me { margin-inline-start: auto; background: var(--accent); color: var(--accent-ink); border-end-end-radius: 4px; }
+  .mock-msg.ai { background: var(--card); border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-end-start-radius: 4px; }
+  .mock-approval { background: var(--card); border: 1.5px solid var(--gold); border-radius: 14px; padding: .75rem .85rem; }
+  .mock-approval p { margin: 0 0 .5rem; }
+  .mock-approval-h { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+  html[lang="ar"] .mock-approval-h { letter-spacing: 0; }
+  .mock-btns { display: flex; gap: .5rem; margin: 0 !important; }
+  .mock-btns span { padding: .35rem .9rem; border-radius: 99px; font-weight: 600; font-size: .88rem; border: 1px solid var(--line); }
+  .mock-btns .mock-yes { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .mock-chat figcaption { margin: .7rem 0 0; text-align: center; }
+
+  .features { margin-top: 3rem; }
+  .features > h2 { text-align: center; margin-bottom: 1.4rem; }
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; }
+  .feat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem; transition: transform .15s, box-shadow .15s; }
+  .feat:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -22px rgba(28, 36, 48, .5); }
+  @media (prefers-reduced-motion: reduce) { .feat, .feat:hover { transition: none; transform: none; } }
+  .feat-ico { width: 2.8rem; height: 2.8rem; border-radius: 12px; background: var(--gold-soft) var(--pattern); border: 1px solid var(--line); margin-bottom: .8rem; }
+  .feat-ico svg { width: 1.4rem; height: 1.4rem; }
+  .feat h3 { font-size: 1.15rem; margin: 0 0 .35rem; }
+  .feat p { margin: 0; color: var(--muted); }
+  .pitch { margin-top: 3rem; }
+
+  .end-band { margin: 3rem 0 1rem; text-align: center; padding: 2.4rem 1.25rem; border-radius: 24px;
+    background: var(--accent) var(--pattern); color: var(--accent-ink); }
+  .end-band p { max-width: 34rem; margin: 0 auto; opacity: .9; }
+  .end-band .cta-row { justify-content: center; }
+  .end-band button.primary { background: var(--gold); border-color: var(--gold); color: #1c2430; }
+  .end-band button.ghost { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .end-band button.ghost:hover { background: rgba(255, 255, 255, .12); }
+  .end-logo { width: 3.4rem; height: 3.4rem; border-radius: 14px; margin-bottom: .7rem; box-shadow: 0 0 0 4px rgba(255, 255, 255, .18); }
+  html.hc .end-band { background: var(--card); color: var(--ink); border: 2px solid var(--ink); }
+  html.hc .end-band button.ghost { border-color: var(--ink); color: var(--ink); }
+
+  .site-foot { display: flex; flex-direction: column; align-items: center; gap: .35rem; margin: 2.5rem 0 3rem; text-align: center; }
+  .site-foot .logo-mark { width: 2.2rem; height: 2.2rem; }
+  .site-foot p { margin: 0; }
+
+  /* Signed-in home */
+  .greeting { position: relative; overflow: hidden; align-items: center; padding: 1.2rem 1.3rem; border-radius: 20px;
+    background: var(--card) var(--pattern); border: 1px solid var(--line); }
+  .greet-logo { position: absolute; inset-inline-end: -1.2rem; bottom: -1.6rem; width: 7.5rem; height: 7.5rem; opacity: .1; border-radius: 26px; pointer-events: none; }
+  .chat-title { display: flex; align-items: center; gap: .6rem; }
+  .chat-title .logo-mark { width: 2.2rem; height: 2.2rem; border-radius: 10px; }
+  .chat-card { border-radius: 20px; border-top: 0; box-shadow: 0 18px 44px -30px rgba(28, 36, 48, .5); }
+  .side > .panel { border-radius: 18px; }
+  .phrases button { box-shadow: 0 2px 0 var(--line); }
+  ol.timeline li { position: relative; }
+  ol.timeline .time { color: var(--gold); }
   .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; align-items: start; }
   .settings-grid > section { margin: 0; }
   .advanced summary, .sub summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--accent); }
@@ -409,15 +496,20 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="kifaa-logo" viewBox="0 0 48 48">
+    <rect width="48" height="48" rx="12" fill="#1e3a5f"/>
+    <g fill="none" stroke="#e0ad4f" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="12.5" y="12.5" width="23" height="23" rx="2.5"/>
+      <rect x="12.5" y="12.5" width="23" height="23" rx="2.5" transform="rotate(45 24 24)"/>
+    </g>
+    <path d="M18.6 24.4l3.9 3.9 7-7.7" fill="none" stroke="#fffcf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 <a id="skip" class="skip hidden" href="#chat-h" data-t="skipChat"></a>
 <header class="masthead">
   <a class="brand" href="#home" id="brand-link" data-t-label="homeBtn">
-    <svg class="star" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <rect class="s1" x="9" y="9" width="30" height="30" rx="2"/>
-      <rect class="s2" x="9" y="9" width="30" height="30" rx="2" transform="rotate(45 24 24)" opacity=".9"/>
-      <circle class="s3" cx="24" cy="24" r="7"/>
-      <circle class="s1" cx="24" cy="24" r="3.2"/>
-    </svg>
+    <svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg>
     <span><span class="brand-ar" lang="ar" style="display:block">كفاءة</span><span class="brand-en" lang="en" style="display:block">KIFAA</span></span>
   </a>
   <h1 class="sr-only" data-t="title"></h1>
@@ -454,18 +546,23 @@
   <section id="signin" class="hidden" aria-labelledby="signin-h">
     <div class="signin-wrap">
       <div class="hero">
-        <svg class="medallion" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <rect x="9" y="9" width="30" height="30" rx="2" fill="var(--accent)"/>
-          <rect x="9" y="9" width="30" height="30" rx="2" transform="rotate(45 24 24)" fill="var(--gold)" opacity=".9"/>
-          <circle cx="24" cy="24" r="7" fill="var(--card)"/><circle cx="24" cy="24" r="3.2" fill="var(--accent)"/>
-        </svg>
+        <p class="eyebrow"><svg class="eyebrow-logo" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg><span data-t="heroEyebrow"></span></p>
         <h2 data-t="heroTitle"></h2>
-        <p data-t="heroText"></p>
+        <p class="hero-text" data-t="heroText"></p>
+        <ul class="chips" data-t-label="chipsLabel">
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><span data-t="chipPlan"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span data-t="chipLeave"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span data-t="chipClash"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2.2 1.6-3 4.2-3 7.5h3"/></svg></span><span data-t="chipDine"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 5v3M5 10.5l2 1.3M19 10.5l-2 1.3"/></svg></span><span data-t="chipBrief"></span></li>
+          <li><span class="chip-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><span data-t="chipVoice"></span></li>
+        </ul>
         <div class="cta-row">
           <button id="demo-cta" type="button" class="primary cta" data-t="demoCta"></button>
+          <button id="hero-signin" type="button" class="cta ghost" data-t="heroSignIn"></button>
         </div>
         <p class="hint" data-t="demoCtaNote"></p>
-        <p class="hint" data-t="judgeNote"></p>
+        <p class="hint judge-note" data-t="judgeNote"></p>
       </div>
       <div class="card">
         <h2 id="signin-h" data-t="signInTitle"></h2>
@@ -487,6 +584,41 @@
         </form>
       </div>
     </div>
+
+    <section class="showcase" aria-labelledby="show-h">
+      <div class="show-copy">
+        <h2 id="show-h" data-t="showTitle"></h2>
+        <p data-t="showText"></p>
+        <ol class="show-steps">
+          <li><span class="step-n" aria-hidden="true">1</span><span><b data-t="show1T"></b><span data-t="show1"></span></span></li>
+          <li><span class="step-n" aria-hidden="true">2</span><span><b data-t="show2T"></b><span data-t="show2"></span></span></li>
+          <li><span class="step-n" aria-hidden="true">3</span><span><b data-t="show3T"></b><span data-t="show3"></span></span></li>
+        </ol>
+      </div>
+      <figure class="mock-chat">
+        <div class="mock-top" aria-hidden="true"><svg class="mock-avatar"><use href="#kifaa-logo"/></svg><span>KIFAA</span><span class="mock-dot"></span></div>
+        <p class="mock-msg me" data-t="mockUser"></p>
+        <p class="mock-msg ai" data-t="mockKifaa"></p>
+        <div class="mock-approval">
+          <p class="mock-approval-h" data-t="mockApproveTitle"></p>
+          <p data-t="mockApproveItem"></p>
+          <p class="mock-btns" aria-hidden="true"><span class="mock-yes" data-t="mockYes"></span><span class="mock-no" data-t="mockNo"></span></p>
+        </div>
+        <figcaption class="hint" data-t="mockCaption"></figcaption>
+      </figure>
+    </section>
+
+    <section class="features" aria-labelledby="feat-h">
+      <h2 id="feat-h" data-t="featTitle"></h2>
+      <div class="feat-grid">
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.2"/></svg></span><h3 data-t="f1T"></h3><p data-t="f1"></p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><h3 data-t="f2T"></h3><p data-t="f2"></p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.9 9.9l2.1 1.4M19.1 9.9 17 11.3"/></svg></span><h3 data-t="f3T"></h3><p data-t="f3"></p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><path d="M6 9h2M16 9h2M6 12h2M16 12h2"/></svg></span><h3 data-t="f4T"></h3><p data-t="f4"></p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-6 4 6"/></svg></span><h3 data-t="f5T"></h3><p data-t="f5"></p></article>
+        <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 data-t="f6T"></h3><p data-t="f6"></p></article>
+      </div>
+    </section>
 
     <div class="pitch">
       <div class="pitch-grid">
@@ -612,12 +744,18 @@
             <p data-t="tierCareText"></p>
           </section>
         </div>
-        <div class="cta-row">
-          <button id="demo-cta-2" type="button" class="primary cta" data-t="demoCta"></button>
-          <span class="hint" style="margin:0" data-t="demoCtaNote"></span>
-        </div>
       </section>
     </div>
+
+    <section class="end-band" aria-labelledby="end-h">
+      <svg class="end-logo" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg>
+      <h2 id="end-h" data-t="endTitle"></h2>
+      <p data-t="endText"></p>
+      <div class="cta-row">
+        <button id="end-demo" type="button" class="primary cta" data-t="demoCta"></button>
+        <button id="end-signin" type="button" class="cta ghost" data-t="heroSignIn"></button>
+      </div>
+    </section>
   </section>
 
   <!-- Public demo: seeded simulation, no sign-in, never touches an account -->
@@ -653,6 +791,7 @@
   <!-- Home (signed in): the conversation first, the day beside it -->
   <div id="app" class="hidden">
     <div class="greeting">
+      <svg class="greet-logo" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg>
       <p id="hello" class="hello"></p>
       <p class="banner" data-t="simBanner"></p>
     </div>
@@ -671,7 +810,7 @@
     <div class="home-grid">
       <section class="card chat-card" aria-labelledby="chat-h">
         <div class="chat-head">
-          <h2 id="chat-h" data-t="chatTitle" tabindex="-1"></h2>
+          <div class="chat-title"><svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg><h2 id="chat-h" data-t="chatTitle" tabindex="-1"></h2></div>
           <button id="chat-new" type="button" class="hidden" data-t="chatNew" data-t-label="chatNewLabel"></button>
         </div>
         <p id="chat-status" class="meta" role="status"></p>
@@ -1085,7 +1224,7 @@
     </div>
   </div>
 </main>
-<p class="meta" style="text-align:center;margin:2rem 0 3rem"><a href="privacy.html" data-t="privacyLink"></a></p>
+<footer class="site-foot"><svg class="logo-mark" aria-hidden="true" focusable="false"><use href="#kifaa-logo"/></svg><p class="meta" data-t="footTag"></p><p class="meta"><a href="privacy.html" data-t="privacyLink"></a></p></footer>
 
 <div id="dwell-ring" class="dwell-ring" hidden aria-hidden="true"></div>
 <div id="gaze-dot" class="gaze-dot" hidden aria-hidden="true"></div>
@@ -1280,7 +1419,7 @@ const T = {
     noVoices: "This browser has no voice for reading aloud in this language.",
     choicesSpoken: "Choices:",
     displayTitle: "Display and reading", displayBtn: "Display",
-    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", setGrpAccess: "Accessibility", setGrpDay: "Your day", setGrpPrivacy: "Privacy and data", setGrpAccount: "Account", setBack: "All settings", setDescDisplay: "Text size, contrast and spacing", setDescGaze: "Select with your eyes, a head mouse or one switch", setDescVoice: "Read replies aloud and speak to KIFAA", setDescTravel: "Home address, Telegram and leave-by alerts", setDescCal: "Connect Google Calendar and spot clashes", setDescBrief: "Your plan on Telegram every morning", setDescCmp: "Searches and what KIFAA has learned", setDescHist: "Delete past conversations", setDescDecisions: "Requests you approved or turned down", setDescSessions: "Agents and devices connected to KIFAA", setDescPw: "Set or change your sign-in password", toolsLabel: "Page tools", sideLabel: "Your day",
+    homeBtn: "Home", settingsBtn: "Settings", settingsTitle: "Settings", heroEyebrow: "Personal AI agent · Arabic and English", chipsLabel: "Things you can ask KIFAA", chipPlan: "Plan my day", chipLeave: "When should I leave?", chipClash: "Fix a calendar clash", chipDine: "Compare dinner spots", chipBrief: "Morning brief on Telegram", chipVoice: "Speak, or use your eyes", heroSignIn: "I have an account", showTitle: "One conversation, start to finish", showText: "Ask in your own words. KIFAA checks your day and the traffic, then asks before it changes anything.", show1T: "You ask", show1: "Type, speak, or choose with your eyes.", show2T: "KIFAA plans", show2: "It reads your saved tasks and calendar, and checks live traffic.", show3T: "You decide", show3: "Nothing is changed or sent until you approve it.", mockUser: "Dentist at 4 today. When should I leave?", mockKifaa: "Traffic is heavy on Al Khail Road. Leave by 3:25 to arrive at 3:50. Your 3:30 call clashes. Should I move it to 5:00?", mockApproveTitle: "Needs your approval", mockApproveItem: "Move “Team call” to 5:00 PM today", mockYes: "Approve", mockNo: "Not now", mockCaption: "Example conversation", featTitle: "What KIFAA does for you", f1T: "Leave on time", f1: "Live traffic checks before each event, with Telegram alerts if things change.", f2T: "Your calendar, untangled", f2: "Spots clashes in Google Calendar and fixes them once you approve.", f3T: "A morning brief", f3: "Your day, leave-by times and one suggestion, every morning on Telegram.", f4T: "Compare before you choose", f4: "Restaurants and hotels side by side, explained in plain words.", f5T: "Made for every ability", f5: "Large text, high contrast, voice, eye gaze and single-switch control.", f6T: "Private by design", f6: "You approve every action, see every decision, and can delete your data.", endTitle: "Ready to put your day in order?", endText: "Try the demo in two minutes, or sign in if you've been invited.", footTag: "KIFAA: a personal AI agent that asks first.", setGrpAccess: "Accessibility", setGrpDay: "Your day", setGrpPrivacy: "Privacy and data", setGrpAccount: "Account", setBack: "All settings", setDescDisplay: "Text size, contrast and spacing", setDescGaze: "Select with your eyes, a head mouse or one switch", setDescVoice: "Read replies aloud and speak to KIFAA", setDescTravel: "Home address, Telegram and leave-by alerts", setDescCal: "Connect Google Calendar and spot clashes", setDescBrief: "Your plan on Telegram every morning", setDescCmp: "Searches and what KIFAA has learned", setDescHist: "Delete past conversations", setDescDecisions: "Requests you approved or turned down", setDescSessions: "Agents and devices connected to KIFAA", setDescPw: "Set or change your sign-in password", toolsLabel: "Page tools", sideLabel: "Your day",
     todayTitle: "Today", todayEmpty: "Nothing with a time today.", openTitle: "Open tasks",
     leaveBy: "Leave by", driveMin: "min drive",
     heroTitle: "Your day, calmly in order.",
@@ -1667,7 +1806,7 @@ const T = {
     noVoices: "لا يوجد في هذا المتصفح صوت للقراءة بهذه اللغة.",
     choicesSpoken: "الخيارات:",
     displayTitle: "العرض والقراءة", displayBtn: "العرض",
-    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", setGrpAccess: "إمكانية الوصول", setGrpDay: "يومك", setGrpPrivacy: "الخصوصية والبيانات", setGrpAccount: "الحساب", setBack: "كل الإعدادات", setDescDisplay: "حجم النص والتباين والمسافات", setDescGaze: "اختر بعينيك أو بمؤشر الرأس أو بمفتاح واحد", setDescVoice: "قراءة الردود بصوت عالٍ والتحدث إلى كفاءة", setDescTravel: "عنوان المنزل وتيليجرام وتنبيهات وقت المغادرة", setDescCal: "ربط تقويم Google وكشف التعارضات", setDescBrief: "خطة يومك على تيليجرام كل صباح", setDescCmp: "عمليات البحث وما تعلّمته كفاءة", setDescHist: "حذف المحادثات السابقة", setDescDecisions: "الطلبات التي وافقت عليها أو رفضتها", setDescSessions: "الوكلاء والأجهزة المتصلة بكفاءة", setDescPw: "تعيين كلمة مرور الدخول أو تغييرها", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
+    homeBtn: "الرئيسية", settingsBtn: "الإعدادات", settingsTitle: "الإعدادات", heroEyebrow: "وكيل ذكاء اصطناعي شخصي · بالعربية والإنجليزية", chipsLabel: "أمثلة لما يمكنك طلبه من كفاءة", chipPlan: "خطّط يومي", chipLeave: "متى أخرج؟", chipClash: "حلّ تعارضًا في التقويم", chipDine: "قارن أماكن العشاء", chipBrief: "ملخص الصباح على تيليجرام", chipVoice: "تحدّث أو استخدم عينيك", heroSignIn: "لدي حساب", showTitle: "محادثة واحدة، من البداية إلى النهاية", showText: "اطلب بكلماتك. يراجع كفاءة يومك وحركة المرور، ثم يستأذنك قبل أن يغيّر أي شيء.", show1T: "أنت تطلب", show1: "اكتب أو تحدّث أو اختر بعينيك.", show2T: "كفاءة يخطط", show2: "يقرأ مهامك المحفوظة وتقويمك، ويتحقق من حركة المرور الحية.", show3T: "أنت تقرّر", show3: "لا يتغيّر شيء ولا يُرسَل حتى توافق عليه.", mockUser: "عندي طبيب الأسنان الساعة 4 اليوم. متى أخرج؟", mockKifaa: "الازدحام شديد على شارع الخيل. اخرج قبل 3:25 لتصل 3:50. مكالمتك الساعة 3:30 تتعارض معه. هل أنقلها إلى 5:00؟", mockApproveTitle: "يحتاج موافقتك", mockApproveItem: "نقل «مكالمة الفريق» إلى 5:00 مساءً اليوم", mockYes: "موافقة", mockNo: "ليس الآن", mockCaption: "محادثة توضيحية", featTitle: "ماذا يفعل كفاءة لك", f1T: "اخرج في الوقت", f1: "فحص حيّ لحركة المرور قبل كل موعد، وتنبيهات على تيليجرام إذا تغيّر شيء.", f2T: "تقويمك بلا تشابك", f2: "يكتشف التعارضات في تقويم Google ويصلحها بعد موافقتك.", f3T: "ملخص الصباح", f3: "يومك ومواعيد الخروج واقتراح واحد، كل صباح على تيليجرام.", f4T: "قارن قبل أن تختار", f4: "المطاعم والفنادق جنبًا إلى جنب، مع شرح بكلمات بسيطة.", f5T: "مصمم لكل القدرات", f5: "نص كبير وتباين عالٍ وصوت وتحكم بالنظر وبمفتاح واحد.", f6T: "الخصوصية بالتصميم", f6: "توافق على كل إجراء، وترى كل قرار، ويمكنك حذف بياناتك.", endTitle: "جاهز لترتيب يومك؟", endText: "جرّب العرض في دقيقتين، أو سجّل الدخول إذا وصلتك دعوة.", footTag: "كفاءة: وكيل ذكاء اصطناعي شخصي يستأذنك أولًا.", setGrpAccess: "إمكانية الوصول", setGrpDay: "يومك", setGrpPrivacy: "الخصوصية والبيانات", setGrpAccount: "الحساب", setBack: "كل الإعدادات", setDescDisplay: "حجم النص والتباين والمسافات", setDescGaze: "اختر بعينيك أو بمؤشر الرأس أو بمفتاح واحد", setDescVoice: "قراءة الردود بصوت عالٍ والتحدث إلى كفاءة", setDescTravel: "عنوان المنزل وتيليجرام وتنبيهات وقت المغادرة", setDescCal: "ربط تقويم Google وكشف التعارضات", setDescBrief: "خطة يومك على تيليجرام كل صباح", setDescCmp: "عمليات البحث وما تعلّمته كفاءة", setDescHist: "حذف المحادثات السابقة", setDescDecisions: "الطلبات التي وافقت عليها أو رفضتها", setDescSessions: "الوكلاء والأجهزة المتصلة بكفاءة", setDescPw: "تعيين كلمة مرور الدخول أو تغييرها", toolsLabel: "أدوات الصفحة", sideLabel: "يومك",
     todayTitle: "اليوم", todayEmpty: "لا شيء بوقت محدد اليوم.", openTitle: "مهام مفتوحة",
     leaveBy: "اخرج قبل", driveMin: "دقيقة بالسيارة",
     heroTitle: "يومك، مرتّب بهدوء.",
@@ -4141,7 +4280,12 @@ function renderDemo() {
     KifaaDemo.UNDO_WINDOW_MS - (Date.now() - new Date(last.at).getTime()) + 50);
 }
 $("demo-cta").addEventListener("click", () => showView("demo"));
-$("demo-cta-2").addEventListener("click", () => showView("demo"));
+// Landing: "I have an account" buttons take you to the sign-in form
+const toSignIn = () => { const f = $("email"); f.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); f.focus({ preventScroll: true }); };
+$("hero-signin").addEventListener("click", toSignIn);
+$("end-signin").addEventListener("click", toSignIn);
+$("end-demo").addEventListener("click", () => showView("demo"));
+
 $("demo-back").addEventListener("click", () => showView("home"));
 $("demo-reset").addEventListener("click", () => {
   demoState = KifaaDemo.reset();
