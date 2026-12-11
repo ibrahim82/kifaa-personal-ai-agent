@@ -47,3 +47,4 @@ const f = suggestionFacts(base);
 ok(JSON.stringify(f).includes('"has_place":true') && !JSON.stringify(f).includes("Dubai Mall"), "facts carry no addresses");
 ok(f.clashes.length === 1 && f.items[3].leave_by === "12:25", "facts carry clash and leave-by");
 console.log(`${pass} passed, ${fail} failed`);
+if (fail) throw new Error("tests failed");

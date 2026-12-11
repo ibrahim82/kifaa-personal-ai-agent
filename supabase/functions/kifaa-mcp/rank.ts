@@ -115,7 +115,7 @@ export function rank<T extends Candidate>(items: T[], ctx: Context): { ranked: R
       { factor: "fit", v: w[0] * fit,
         detail: c.position === 0 ? "Closest match to your search" : `Match rank ${c.position + 1} for your search` },
       { factor: "value", v: w[1] * value,
-        detail: c.priceLevel == null ? "Price level not given" : `Price level ${c.priceLevel} of 4` },
+        detail: c.priceLevel == null ? "Price level not given" : c.priceLevel === 0 ? "Free" : `Price level ${c.priceLevel} of 4` },
       { factor: "quality", v: w[2] * quality,
         detail: c.rating == null ? "No rating yet"
           : `Rated ${c.rating.toFixed(1)} from ${c.ratingCount.toLocaleString("en-US")} reviews` },

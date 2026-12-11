@@ -26,7 +26,10 @@ export function zonedToEpoch(local: string, tz: string): number {
   const m = LOCAL_RE.exec(local);
   if (!m) return NaN;
   const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] ?? 0));
-  if (new Date(guess).getUTCDate() !== +m[3]) return NaN; // e.g. 2026-02-31
+  const g = new Date(guess);
+  // Reject rollovers Date.UTC would silently accept: 2026-02-31, month 13, hour 25.
+  if (g.getUTCFullYear() !== +m[1] || g.getUTCMonth() !== +m[2] - 1 || g.getUTCDate() !== +m[3]
+      || g.getUTCHours() !== +m[4] || g.getUTCMinutes() !== +m[5]) return NaN;
   let t = guess - zoneOffsetMs(guess, tz);
   t = guess - zoneOffsetMs(t, tz);
   return t;
@@ -48,7 +51,8 @@ export function parseDate(s: string): number {
   const m = DATE_RE.exec(s);
   if (!m) return NaN;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
-  return new Date(t).getUTCDate() === +m[3] ? t : NaN;
+  const d = new Date(t);
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : NaN;
 }
 const ymd = (t: number) => new Date(t).toISOString().slice(0, 10);
 

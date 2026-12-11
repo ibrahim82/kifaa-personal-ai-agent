@@ -11,6 +11,8 @@ const NOW = Date.parse("2026-12-11T08:00:00Z");
 t("dubai wall clock", () => eq(new Date(zonedToEpoch("2026-12-14T16:00", "Asia/Dubai")).toISOString(), "2026-12-14T12:00:00.000Z"));
 t("london DST summer", () => eq(new Date(zonedToEpoch("2027-07-01T09:00", "Europe/London")).toISOString(), "2027-07-01T08:00:00.000Z"));
 t("bad date", () => eq(Number.isNaN(zonedToEpoch("2027-02-31T09:00", "Asia/Dubai")), true));
+t("month 13 rejected", () => eq(Number.isNaN(zonedToEpoch("2026-13-14T09:00", "Asia/Dubai")), true));
+t("hour 25 rejected", () => eq(Number.isNaN(zonedToEpoch("2026-12-14T25:00", "Asia/Dubai")), true));
 t("offset time kept", () => eq(parseTime("2026-12-14T16:00:00+04:00", "Asia/Dubai")!.google.dateTime, "2026-12-14T16:00:00+04:00"));
 t("create normalizes", () => eq(normalizeFields({ title: "  Dentist ", start: "2026-12-14T16:00", end: "2026-12-14T17:00", location: "DHCC" }, false, NOW),
   { title: "Dentist", location: "DHCC", all_day: false, start: "2026-12-14T16:00:00", end: "2026-12-14T17:00:00", timezone: "Asia/Dubai" }));
@@ -73,3 +75,4 @@ t("stored repeat in update refused", () => eq(!!checkStoredParams("update_calend
 t("single event has no recurrence", () => eq("recurrence" in googleBody(good.event), false));
 t("instance marked as repeating", () => eq(shapeEvent({ id: "a_20261212", recurringEventId: "a", start: { dateTime: "x" }, end: { dateTime: "y" } }).repeats, true));
 console.log(`${pass} passed, ${fail} failed`);
+if (fail) throw new Error("tests failed");

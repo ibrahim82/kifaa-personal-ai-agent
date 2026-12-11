@@ -111,7 +111,7 @@ function shapePlace(p: Place, category: Category, position: number, queryCuisine
   return {
     ref: "google_places:" + p.id, name: p.displayName?.text ?? "Unnamed place",
     rating: typeof p.rating === "number" ? p.rating : null, ratingCount: p.userRatingCount ?? 0,
-    priceLevel: lvl || null, price: lvl ? "$".repeat(lvl) : null,
+    priceLevel: p.priceLevel ? lvl : null, price: p.priceLevel && lvl === 0 ? "Free" : lvl ? "$".repeat(lvl) : null,
     cuisine: category === "restaurant" ? cuisineFromType(p.primaryType) ?? queryCuisine : null,
     openNow: p.currentOpeningHours?.openNow ?? null, closedPermanently: p.businessStatus === "CLOSED_PERMANENTLY",
     address: p.formattedAddress ?? null, mapsUrl: p.googleMapsUri ?? null, position,
