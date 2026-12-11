@@ -76,6 +76,9 @@
   #status { min-height: 1.5em; margin: 0 0 .75rem; font-weight: 600; }
   #status:empty { margin: 0; min-height: 0; }
   #status.error { color: var(--bad); }
+  .inline-status { margin: .6rem 0 0; font-weight: 600; }
+  .inline-status:empty { display: none; }
+  .inline-status.error { color: var(--bad); }
 
   /* Greeting */
   .greeting { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin: .25rem 0 1rem; }
@@ -179,6 +182,20 @@
   .gaze-kbd { margin-top: .6rem; display: grid; gap: .4rem; }
   .kbd-row { display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); gap: .3rem; }
   html.gaze body { padding-bottom: 6rem; } /* room for the Pause button */
+  /* Camera eye tracking */
+  .cam-box { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); padding: .8rem; margin: .6rem 0; }
+  .cam-box video { width: min(100%, 15rem); aspect-ratio: 4/3; object-fit: cover; border-radius: 10px;
+    transform: scaleX(-1); background: #000; display: block; margin: .5rem 0; }
+  .cam-box video.cam-preview-hidden { width: 1px; height: 1px; opacity: 0; position: absolute; pointer-events: none; }
+  .gaze-dot { position: fixed; z-index: 999; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+    border: 3px solid var(--gold); background: color-mix(in srgb, var(--gold) 35%, transparent); pointer-events: none; }
+  .cal-overlay { position: fixed; inset: 0; z-index: 1100; background: color-mix(in srgb, var(--bg) 92%, transparent); }
+  .cal-dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+    border: 4px solid var(--gold); background: var(--accent); }
+  .cal-dot::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--card); }
+  .cal-bar { position: absolute; inset-inline: 0; bottom: 8%; text-align: center; padding: 0 1rem; }
+  .cal-bar p { font-size: 1.2rem; font-weight: 600; }
+  html.hc .cam-box { border-width: 2px; }
   .kbd-row.ctrl { grid-template-columns: 2.4fr 1.2fr 1fr 1fr 1fr 1.4fr 1fr; }
   .kbd-sugg { display: flex; flex-wrap: wrap; gap: .4rem; min-height: 60px; }
   .kbd-sugg button { border-radius: 99px; border-color: var(--gold); background: var(--gold-soft); font-size: 1.1rem; }
@@ -227,6 +244,68 @@
   .hero h2 { font-size: 2.2rem; line-height: 1.15; margin-bottom: .75rem; }
   .hero p { color: var(--muted); max-width: 32rem; }
   .hero .medallion { width: 5.5rem; height: 5.5rem; margin-bottom: 1rem; }
+  /* Landing pitch + public demo */
+  .pitch { margin-top: 2rem; display: grid; gap: 1rem; }
+  .pitch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; align-items: start; }
+  .pitch-grid > section { margin: 0; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; counter-reset: step; }
+  .steps li { padding-inline-start: 3rem; position: relative; }
+  .steps li::before { counter-increment: step; content: counter(step); position: absolute; inset-inline-start: 0; top: 0;
+    width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+    background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); }
+  .steps b { display: block; }
+  .tier-price { font-family: var(--display); font-size: 1.5rem; margin: .2rem 0; }
+  html[lang="ar"] .tier-price { font-family: var(--display-ar); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; align-items: center; }
+  button.cta { font-size: 1.12rem; padding: .7rem 1.4rem; border-radius: 12px; }
+  /* Telegram road-watch + gaze sections */
+  .journey { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: stretch; }
+  .journey li { flex: 1 1 9.5rem; position: relative; padding: .7rem .8rem; border: 1px solid var(--line);
+    border-radius: var(--radius); background: var(--bg); }
+  .journey li b { display: block; margin-bottom: .15rem; }
+  .journey li span { color: var(--muted); font-size: .92rem; }
+  .journey li:not(:last-child)::after { content: "\2192"; position: absolute; inset-inline-end: -.62rem; top: 50%;
+    transform: translateY(-50%); z-index: 1; width: 1.25rem; height: 1.25rem; display: grid; place-items: center;
+    border-radius: 50%; background: var(--gold-soft); border: 1px solid var(--gold); color: var(--ink); font-size: .8rem; }
+  html[dir="rtl"] .journey li:not(:last-child)::after { content: "\2190"; }
+  .tg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; margin-top: .8rem; }
+  .tg-card { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: var(--radius);
+    background: var(--accent-soft); padding: .8rem .9rem; }
+  .tg-card .tg-from { display: flex; justify-content: space-between; gap: .5rem; font-weight: 700; font-size: .88rem; }
+  .tg-card .tg-from time { color: var(--muted); font-weight: 400; }
+  .tg-card p { margin: .35rem 0 0; }
+  .tg-card .tg-big { font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
+  html[lang="ar"] .tg-card .tg-big { font-family: var(--display-ar); }
+  .live-badge { display: inline-block; padding: .15rem .7rem; border-radius: 99px; border: 1px solid var(--green);
+    color: var(--green); font-weight: 700; font-size: .88rem; }
+  .diff-line { font-family: var(--display); font-size: 1.35rem; line-height: 1.35; margin: 1rem 0 0; max-width: 46rem; }
+  html[lang="ar"] .diff-line { font-family: var(--display-ar); }
+  .gaze-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 1.25rem; align-items: center; }
+  @media (max-width: 52rem) { .gaze-grid { grid-template-columns: minmax(0, 1fr); } }
+  html[data-size] .gaze-grid { grid-template-columns: minmax(0, 1fr); }
+  .gaze-visual { border: 1px dashed var(--gold); border-radius: var(--radius); background: var(--bg);
+    padding: 1rem; display: grid; justify-items: center; gap: .6rem; text-align: center; }
+  .gaze-visual svg { max-width: 100%; height: auto; }
+  .mock-approve { position: relative; display: inline-grid; place-items: center; min-width: 11rem; min-height: 3.4rem;
+    padding: .6rem 1.4rem; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .mock-approve::before { content: ""; position: absolute; inset: -.55rem; border-radius: 18px;
+    background: conic-gradient(var(--gold) 0 72%, transparent 72% 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; padding: .28rem; }
+  .mock-deny { display: inline-grid; place-items: center; min-width: 11rem; min-height: 3.4rem; padding: .6rem 1.4rem;
+    border-radius: 12px; border: 2px solid var(--bad); color: var(--bad); font-weight: 700; background: var(--card); }
+  html.hc .tg-card, html.hc .journey li, html.hc .gaze-visual { border-width: 2px; }
+
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; }
+  @media (max-width: 60rem) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
+  .undo-box { margin-top: .75rem; padding: .75rem; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent-soft); }
+  .flag-box { margin-top: .75rem; padding: .75rem; border: 2px solid var(--bad); border-radius: 10px; background: var(--gold-soft); }
+  .flag-box p { margin: .2rem 0; }
+  .scope-list { margin: .4rem 0; padding-inline-start: 1.2rem; }
+  ol.audit { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
+  ol.audit li { border-top: 1px dashed var(--line); padding-top: .45rem; }
+  ol.audit li:first-child { border-top: 0; padding-top: 0; }
+  ol.audit time { display: block; color: var(--muted); font-size: .85rem; }
   /* Compare */
   .cmp-form { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); align-items: end; }
   .cmp-form .full { grid-column: 1 / -1; }
@@ -304,7 +383,6 @@
     <button id="compare-btn" type="button" class="hidden" data-t="compareBtn"></button>
     <button id="admin-btn" type="button" class="hidden" data-t="adminBtn"></button>
     <button id="settings-btn" type="button" data-t="settingsBtn"></button>
-    <button id="display-btn" type="button"><span aria-hidden="true">Aa </span><span data-t="displayBtn"></span></button>
     <button id="lang" type="button"></button>
     <button id="refresh" type="button" class="hidden" data-t="refresh"></button>
     <button id="signout" type="button" class="hidden" data-t="signOut"></button>
@@ -314,6 +392,20 @@
 
 <main>
   <p id="status" role="status" aria-live="polite"></p>
+
+  <!-- Invite: someone opened an invite link. Nothing happens until they choose Continue, so a chat app's
+       link preview can't use the invite up. -->
+  <section id="invite" class="hidden" aria-labelledby="invite-h">
+    <div class="card" style="max-width:34rem;margin:2rem auto">
+      <h2 id="invite-h" data-t="invArriveTitle" tabindex="-1" style="margin-top:0"></h2>
+      <p data-t="invArriveText"></p>
+      <p id="invite-msg" class="meta hidden"></p>
+      <div class="row">
+        <button id="invite-go" class="primary" type="button" data-t="invArriveGo"></button>
+        <button id="invite-signin" type="button" class="hidden" data-t="invArriveSignIn"></button>
+      </div>
+    </div>
+  </section>
 
   <!-- Sign-in -->
   <section id="signin" class="hidden" aria-labelledby="signin-h">
@@ -326,10 +418,15 @@
         </svg>
         <h2 data-t="heroTitle"></h2>
         <p data-t="heroText"></p>
+        <div class="cta-row">
+          <button id="demo-cta" type="button" class="primary cta" data-t="demoCta"></button>
+        </div>
+        <p class="hint" data-t="demoCtaNote"></p>
+        <p class="hint" data-t="judgeNote"></p>
       </div>
       <div class="card">
         <h2 id="signin-h" data-t="signInTitle"></h2>
-        <form id="pw-form">
+        <form id="pw-form" novalidate>
           <label for="email" data-t="email"></label>
           <input id="email" type="email" autocomplete="username" required>
           <label for="password" data-t="password"></label>
@@ -338,8 +435,175 @@
             <button class="primary" type="submit" data-t="signIn"></button>
             <button id="magic" type="button" data-t="emailLink"></button>
           </div>
+          <div class="row">
+            <button id="signup" type="button" data-t="createAccount"></button>
+            <button id="forgot" type="button" data-t="forgotPw"></button>
+          </div>
+          <p id="auth-status" class="inline-status" role="status" aria-live="polite"></p>
+          <p class="hint" data-t="authHelp"></p>
         </form>
       </div>
+    </div>
+
+    <div class="pitch">
+      <div class="pitch-grid">
+        <section class="panel" aria-labelledby="who-h">
+          <h2 id="who-h" data-t="whoTitle"></h2>
+          <p data-t="whoText"></p>
+          <p data-t="accessText"></p>
+        </section>
+        <section class="panel" aria-labelledby="how-h">
+          <h2 id="how-h" data-t="howTitle"></h2>
+          <ol class="steps">
+            <li><b data-t="how1T"></b><span data-t="how1"></span></li>
+            <li><b data-t="how2T"></b><span data-t="how2"></span></li>
+            <li><b data-t="how3T"></b><span data-t="how3"></span></li>
+          </ol>
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="safety-h">
+        <h2 id="safety-h" data-t="safetyTitle"></h2>
+        <div class="pitch-grid">
+          <div>
+            <ul class="scope-list">
+              <li data-t="safety1"></li>
+              <li data-t="safety2"></li>
+              <li data-t="safety3"></li>
+              <li data-t="safety4"></li>
+            </ul>
+          </div>
+          <div class="table-wrap">
+            <table class="side">
+              <thead><tr><th scope="col" data-t="famWho"></th><th scope="col" data-t="famCan"></th><th scope="col" data-t="famCant"></th></tr></thead>
+              <tbody>
+                <tr><th scope="row" data-t="famYou"></th><td data-t="famYouCan"></td><td data-t="famYouCant"></td></tr>
+                <tr><th scope="row" data-t="famFamily"></th><td data-t="famFamilyCan"></td><td data-t="famFamilyCant"></td></tr>
+                <tr><th scope="row" data-t="famCare"></th><td data-t="famCareCan"></td><td data-t="famCareCant"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="road-h">
+        <h2 id="road-h" data-t="roadTitle"></h2>
+        <p><span class="live-badge" data-t="roadLive"></span></p>
+        <p data-t="roadText" style="max-width:48rem"></p>
+        <ol class="journey">
+          <li><b data-t="j1T"></b><span data-t="j1"></span></li>
+          <li><b data-t="j2T"></b><span data-t="j2"></span></li>
+          <li><b data-t="j3T"></b><span data-t="j3"></span></li>
+          <li><b data-t="j4T"></b><span data-t="j4"></span></li>
+          <li><b data-t="j5T"></b><span data-t="j5"></span></li>
+        </ol>
+        <div class="tg-grid">
+          <article class="tg-card">
+            <p class="tg-from"><span data-t="tgFrom"></span><time>7:10</time></p>
+            <p class="tg-big" data-t="tg1Big"></p>
+            <p data-t="tg1"></p>
+          </article>
+          <article class="tg-card">
+            <p class="tg-from"><span data-t="tgFrom"></span><time>7:25</time></p>
+            <p class="tg-big" data-t="tg2Big"></p>
+            <p data-t="tg2"></p>
+          </article>
+          <article class="tg-card">
+            <p class="tg-from"><span data-t="tgFrom"></span><time>7:31</time></p>
+            <p class="tg-big" data-t="tg3Big"></p>
+            <p data-t="tg3"></p>
+          </article>
+          <article class="tg-card">
+            <p class="tg-from"><span data-t="tgFrom"></span><time>7:00</time></p>
+            <p class="tg-big" data-t="tg4Big"></p>
+            <p data-t="tg4"></p>
+          </article>
+        </div>
+        <p class="hint" data-t="tgNote"></p>
+        <p class="diff-line" data-t="diffLine"></p>
+      </section>
+      <section class="panel" aria-labelledby="gaze-h">
+        <h2 id="gaze-h" data-t="gazeTitle"></h2>
+        <p data-t="gazeText" style="max-width:48rem"></p>
+        <div class="gaze-grid">
+          <div class="gaze-visual" aria-hidden="true">
+            <svg width="240" height="86" viewBox="0 0 240 86" focusable="false">
+              <path d="M18 43 Q60 6 120 43 Q180 80 222 43 Q180 6 120 43 Q60 80 18 43 Z" fill="none" stroke="var(--accent)" stroke-width="3"/>
+              <circle cx="120" cy="43" r="17" fill="none" stroke="var(--gold)" stroke-width="3"/>
+              <circle cx="120" cy="43" r="7" fill="var(--accent)"/>
+              <path d="M120 62 C120 74 120 78 120 84" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+            </svg>
+            <span class="mock-approve" data-t="gazeApprove"></span>
+            <span class="mock-deny" data-t="gazeDeny"></span>
+            <span class="hint" style="margin:0" data-t="gazeCaption"></span>
+          </div>
+          <ul class="scope-list" style="margin:0">
+            <li data-t="gaze1"></li>
+            <li data-t="gaze2"></li>
+            <li data-t="gaze3"></li>
+            <li data-t="gaze4"></li>
+            <li data-t="gaze5"></li>
+          </ul>
+        </div>
+        <div class="cta-row">
+          <button id="gaze-try-btn" type="button" class="primary cta" data-t="camTry"></button>
+        </div>
+        <p class="hint" data-t="camPrivacy"></p>
+      </section>
+      <section aria-labelledby="price-h">
+        <h2 id="price-h" data-t="priceTitle" style="font-size:1.5rem"></h2>
+        <p class="meta" data-t="priceNote" style="max-width:48rem"></p>
+        <div class="pitch-grid">
+          <section class="panel" aria-labelledby="tier-p-h">
+            <h3 id="tier-p-h" data-t="tierPersonal"></h3>
+            <p class="tier-price" data-t="tierPersonalPrice"></p>
+            <p data-t="tierPersonalText"></p>
+          </section>
+          <section class="panel" aria-labelledby="tier-f-h">
+            <h3 id="tier-f-h" data-t="tierFamily"></h3>
+            <p class="tier-price" data-t="tierFamilyPrice"></p>
+            <p data-t="tierFamilyText"></p>
+          </section>
+          <section class="panel" aria-labelledby="tier-c-h">
+            <h3 id="tier-c-h" data-t="tierCare"></h3>
+            <p class="tier-price" data-t="tierCarePrice"></p>
+            <p data-t="tierCareText"></p>
+          </section>
+        </div>
+        <div class="cta-row">
+          <button id="demo-cta-2" type="button" class="primary cta" data-t="demoCta"></button>
+          <span class="hint" style="margin:0" data-t="demoCtaNote"></span>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Public demo: seeded simulation, no sign-in, never touches an account -->
+  <section id="view-demo" class="hidden" aria-labelledby="demo-h">
+    <h2 id="demo-h" data-t="demoTitle" tabindex="-1" style="font-size:1.7rem"></h2>
+    <p class="banner" data-t="demoBanner" style="max-width:none"></p>
+    <div class="row">
+      <button id="demo-reset" type="button" data-t="demoReset"></button>
+      <button id="demo-back" type="button" data-t="demoBack"></button>
+    </div>
+    <div id="demo-undo" class="undo-box hidden" role="group" aria-labelledby="demo-undo-text">
+      <p id="demo-undo-text" style="margin:0" data-t="demoUndoText"></p>
+      <div class="row"><button id="demo-undo-btn" type="button" class="primary" data-t="demoUndo"></button></div>
+    </div>
+    <div class="demo-grid" style="margin-top:1rem">
+      <div>
+        <h3 data-t="demoReqTitle" style="font-size:1.25rem"></h3>
+        <div id="demo-requests"></div>
+        <h3 data-t="demoMemTitle" style="font-size:1.25rem;margin-top:1.5rem"></h3>
+        <p class="meta" data-t="demoMemHelp"></p>
+        <div id="demo-memories"></div>
+      </div>
+      <aside class="side">
+        <section class="panel" aria-labelledby="demo-audit-h">
+          <h2 id="demo-audit-h" data-t="demoAuditTitle"></h2>
+          <p class="meta" data-t="demoAuditHelp"></p>
+          <ol id="demo-audit" class="audit"></ol>
+        </section>
+      </aside>
     </div>
   </section>
 
@@ -468,7 +732,20 @@
           <label class="check"><input type="radio" name="gmode" value="off"> <span data-t="gazeOff"></span></label>
           <label class="check"><input type="radio" name="gmode" value="dwell"> <span data-t="gazeDwell"></span></label>
           <label class="check"><input type="radio" name="gmode" value="switch"> <span data-t="gazeSwitch"></span></label>
+          <label class="check"><input type="radio" name="gmode" value="camera"> <span data-t="camMode"></span></label>
         </fieldset>
+        <div id="cam-box" class="cam-box hidden">
+          <p style="margin:0" data-t="camPrivacy"></p>
+          <p id="cam-status" class="meta" role="status" aria-live="polite"></p>
+          <video id="cam-video" autoplay playsinline muted data-t-label="camPreviewLabel"></video>
+          <div class="row">
+            <button id="cam-start" type="button" class="primary"></button>
+            <button id="cam-stop" type="button" class="hidden" data-t="camStop"></button>
+            <button id="cam-calibrate" type="button" class="hidden" data-t="camCalibrate"></button>
+          </div>
+          <label class="check"><input id="cam-hide-preview" type="checkbox"> <span data-t="camHidePreview"></span></label>
+          <p class="hint" data-t="camHint"></p>
+        </div>
         <fieldset class="opts" id="gdwell-opts">
           <legend data-t="gazeDwellTime"></legend>
           <label class="check"><input type="radio" name="gdwell" value="700"> <span data-sec="0.7"></span></label>
@@ -731,12 +1008,24 @@
 <p class="meta" style="text-align:center;margin:2rem 0 3rem"><a href="privacy.html" data-t="privacyLink"></a></p>
 
 <div id="dwell-ring" class="dwell-ring" hidden aria-hidden="true"></div>
+<div id="gaze-dot" class="gaze-dot" hidden aria-hidden="true"></div>
+<div id="cal-overlay" class="cal-overlay hidden" role="dialog" aria-modal="true" data-t-label="camCalTitle">
+  <div id="cal-dot" class="cal-dot" aria-hidden="true"></div>
+  <div class="cal-bar">
+    <p id="cal-text" role="status" aria-live="polite"></p>
+    <div class="row" style="justify-content:center">
+      <button id="cal-skip" type="button" data-t="camCalSkip"></button>
+      <button id="cal-cancel" type="button" data-t="cancel"></button>
+    </div>
+  </div>
+</div>
 <div id="gaze-float" class="gaze-float hidden">
   <button id="gaze-pause" type="button" aria-pressed="false"></button>
 </div>
 <div id="scan-label" class="scan-label hidden" aria-hidden="true"></div>
 <p id="gaze-announce" class="sr-only" aria-live="polite"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="demo-core.js"></script>
 <script>
 "use strict";
 // KIFAA multi-user project. The publishable key is meant for browsers; row-level security and the
@@ -747,6 +1036,10 @@ const SUPABASE_URL = "https://xbcaspaikjeovemvnhgm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_kPzAsN1w_JVrZ2W2m7-jng_ABBGNFGS";
 // An invite link lands here with "type=invite" in the URL fragment; read it before the client signs in and clears it.
 const ARRIVED_BY_INVITE = /(?:^#|&)type=invite(?:&|$)/.test(location.hash);
+const ARRIVED_BY_RECOVERY = /(?:^#|&)type=recovery(?:&|$)/.test(location.hash);
+// An invite link from the Admin screen: ?invite=<code>. Shown as a Continue screen until used or dismissed.
+const INVITE_CODE = (new URLSearchParams(location.search).get("invite") || "").trim().toLowerCase();
+let inviteOpen = /^[0-9a-f]{32}$/.test(INVITE_CODE), inviteFocused = false;
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // ---------- Text (English / Arabic) ----------
@@ -857,12 +1150,32 @@ const T = {
     skipChat: "Skip to chat", chatLogLabel: "Conversation with KIFAA", choicesLabel: "Answer choices",
     phrasesLabel: "Quick requests", somethingElse: "Something else…", choiceKey: "Alt+",
     gazeTitle: "Gaze and switch control",
-    gazeHelp: "Use KIFAA without a keyboard or mouse. Dwell works with an eye tracker or head mouse that moves the pointer: rest on a button and it's chosen when the ring fills. Switch scanning highlights one group of buttons at a time, then one button; press your switch (Space or Enter) to choose. These settings stay on this device.",
+    gazeHelp: "Use KIFAA without a keyboard or mouse. Dwell works with an eye tracker or head mouse that moves the pointer: rest on a button and it's chosen when the ring fills. Camera eye tracking uses this device's own camera, with your permission, entirely on-device. Switch scanning highlights one group of buttons at a time, then one button; press your switch (Space or Enter) to choose. These settings stay on this device.",
     gazeMode: "Control mode", gazeOff: "Off", gazeDwell: "Dwell (eye tracker or head mouse)", gazeSwitch: "Switch scanning (one switch)",
     gazeDwellTime: "Dwell time", gazeScanTime: "Scan speed (time on each step)", secs: (n) => (n === "1" ? "1 second" : `${n} seconds`),
     gazeSpeak: "Say each step aloud while scanning",
     gazeHint: "Approve, Deny and other important buttons need a longer dwell. After choosing, move off the button before choosing again. Use Pause to look around without choosing anything. In the chat, Keyboard opens an on-screen keyboard with word suggestions.",
     gazePause: "Pause gaze", gazeResume: "Resume gaze", gazePausedMsg: "Gaze paused. Rest on Resume gaze to continue.", gazeOnMsg: "Gaze on.",
+    camMode: "Camera eye tracking (this device's camera)", camTry: "Try camera eye tracking",
+    camPrivacy: "Your camera stays on this device. Video is never uploaded or recorded — KIFAA only works out where you are looking, here in your browser.",
+    camStart: "Turn on camera", camResume: "Tap to turn on camera", camStop: "Stop camera",
+    camCalibrate: "Calibrate (look at 5 dots)", camHidePreview: "Hide my camera preview",
+    camPreviewLabel: "Your camera preview, mirrored. It never leaves this device.",
+    camHint: "Sit facing the camera in good light. Calibrate once so the gold dot follows your eyes, then rest your gaze on a button until the ring fills. Approve and Deny need a longer look. Pause gaze lets you look around safely.",
+    camStatusOff: "Camera is off. Nothing is being watched.",
+    camStatusStarting: "Asking your browser for camera permission…",
+    camStatusLoading: "Camera on. Loading the eye-tracking model (a one-time download; your video still never leaves this device)…",
+    camStatusLooking: "Camera on. Looking for your face…",
+    camStatusTracking: "Tracking your eyes. The gold dot shows where you are looking.",
+    camStatusLost: "I can't see your face. Move into the light, facing the camera.",
+    camStatusDenied: "Camera permission was not given, so eye tracking can't start. To allow it, open your browser's site settings for this page, set Camera to Allow, then tap Turn on camera again. Dwell and Switch modes still work without a camera.",
+    camStatusNoCamera: "No camera was found on this device. You can still use Dwell with an eye tracker, or Switch scanning.",
+    camStatusLoadFail: "The eye-tracking model could not load (check your connection and try again). You can still use Dwell with an eye tracker, or Switch scanning.",
+    camStatusUnsupported: "This browser does not support camera access here. You can still use Dwell with an eye tracker, or Switch scanning.",
+    camCalTitle: "Eye-tracking calibration",
+    camCalLook: "Look at the dot and keep your head still…",
+    camCalDone: "Calibration saved on this device. The gold dot should now follow your eyes.",
+    camCalSkip: "Skip calibration", camCalSkipped: "Using the standard mapping. You can calibrate any time in Settings.",
     scanBack: "Back", scanStart: "Switch scanning on. Press your switch to choose.",
     kbdBtn: "Keyboard", kbdHide: "Hide keyboard", kbdLabel: "On-screen keyboard", kbdSugg: "Word suggestions", kbdSpace: "Space", kbdDel: "Delete",
     kbdClear: "Clear", kbdSend: "Send", kbdClose: "Close", kbdNum: "123", kbdLetters: "ABC", kbdOther: "ع",
@@ -891,7 +1204,7 @@ const T = {
     todayTitle: "Today", todayEmpty: "Nothing with a time today.", openTitle: "Open tasks",
     leaveBy: "Leave by", driveMin: "min drive",
     heroTitle: "Your day, calmly in order.",
-    heroText: "KIFAA plans with you, reminds you when to leave, and asks before anything is done on your behalf. Sign in to continue.",
+    heroText: "KIFAA plans with you, reminds you when to leave, and asks before anything is done on your behalf — in plain language, by voice, at your pace.",
     chatPlaceholder: "Type, or press Speak…",
     greetMorning: "Good morning", greetAfternoon: "Good afternoon", greetEvening: "Good evening", textSize: "Text size", sizeNormal: "Normal", sizeLarge: "Large", sizeXLarge: "Extra large",
     optContrast: "High contrast", optSpacing: "More space between lines and words",
@@ -951,8 +1264,13 @@ const T = {
     adminHelp: "Invite pilot users and see how KIFAA is used. Totals only: no messages, places or calendar events are shown here.",
     invTitle: "Invite someone", invEmail: "Their email address", invGo: "Create invite link",
     invHelp: "No email is sent. You get a sign-in link to pass on privately. Invited people can start 3 KIFAA chats a day.",
-    invLinkFor: (e) => "Sign-in link for " + e, invCopy: "Copy link", invCopied: "Link copied.",
-    invLinkNote: "Works once and expires in about 1 hour. Send it privately, for example in a direct message: anyone with the link can sign in as this person.",
+    invArriveTitle: "You're invited to try KIFAA",
+    invArriveText: "KIFAA is a personal assistant that plans your day, warns you about traffic and keeps your calendar in order. Choose Continue to sign in. Then set a password so you can sign in again later.",
+    invArriveGo: "Continue", invArriveSignIn: "Go to sign-in",
+    invArriveBad: "This invite link has expired or was already used. Ask the person who invited you for a new one. If you already set a password, sign in instead.",
+    invArriveError: "Something went wrong. Try again in a moment.",
+    invLinkFor: (e) => "Invite link for " + e, invCopy: "Copy link", invCopied: "Link copied.",
+    invLinkNote: "Valid for 7 days and works once. Making a new link for the same person cancels the old one. Send it privately, for example in a direct message: until it's used, anyone with the link can sign in as this person.",
     invNew: "Account created and added to the pilot.", invExisting: "This person already had an account. They are now in the pilot.",
     invAgain: "Already in the pilot. Here is a fresh link.", invBadEmail: "Enter a valid email address.",
     partTitle: "Participants", partEmpty: "No one invited yet.", partEmail: "Email", partInvited: "Invited",
@@ -994,6 +1312,124 @@ const T = {
     pwTitle: "Sign-in password", pwHelp: "At least 10 characters, with upper- and lower-case letters, a number and a symbol.",
     pwNew: "New password", pwAgain: "Type it again", pwSave: "Save password", pwSaved: "Password saved. You can now sign in with it.",
     pwMismatch: "The two passwords don't match.", pwShort: "Use at least 10 characters.",
+    // Landing pitch + public demo
+    demoCta: "Try the demo — no sign-in",
+    demoCtaNote: "Two minutes, sample data only. Nothing you do in the demo leaves this page.",
+    judgeNote: "Championship judges: the full signed-in app (chat, calendar, travel alerts) is in the judge test account — its email and password are in the submission. The demo below needs no account.",
+    whoTitle: "For you, first",
+    whoText: "KIFAA is a calm personal assistant for older adults and anyone who wants help with the day without handing over control — and for the family who supports them. It plans, reminds you when to leave, and prepares messages, bookings and shares. Then it stops and asks.",
+    accessText: "Built to be usable: extra-large text, high contrast, plain language, voice in Arabic dialects (UAE, Saudi, Egypt, Jordan) and English, full Arabic right-to-left, and gaze or single-switch control — with a longer dwell on Approve and Deny, so an important tap is never an accident.",
+    howTitle: "How KIFAA works",
+    how1T: "1. KIFAA prepares", how1: "It does the legwork — checks the drive, drafts the message, gathers what a request would share — and shows you the exact details.",
+    how2T: "2. You approve", how2: "Nothing happens without your yes. Approval is two steps and tied to the exact parameters shown: if the request changes, your approval no longer applies. You can also narrow it — less data, a shorter time — or say no.",
+    how3T: "3. Done, and logged", how3: "KIFAA runs it once and writes it in your audit log. Changed your mind? Withdraw an approval before it's used, or revoke access at any time. In this pilot, approvals run as simulation: decisions are recorded, and nothing is sent, booked or paid (your own Google Calendar changes are the one real exception).",
+    safetyTitle: "Approval-first, by design",
+    safety1: "KIFAA asks before anything is done on your behalf — and flags requests that ask for too much, in plain language, recommending you deny or narrow them.",
+    safety2: "Consent is scoped and can expire: once, 7 days, or until you revoke it. Every decision is in an audit log you can read.",
+    safety3: "Memories are proposed, never assumed: you confirm, edit or delete what KIFAA remembers about you.",
+    safety4: "Data minimisation: KIFAA asks for as little as possible, keeps approvals and activity for 30 days, and never sells data or shows ads. See the privacy policy below.",
+    famWho: "Who", famCan: "Can see", famCant: "Cannot see",
+    famYou: "You", famYouCan: "Everything: your day, messages, memories, approvals and audit log.",
+    famYouCant: "—",
+    famFamily: "A family helper you choose",
+    famFamilyCan: "Only what you approve sharing, for as long as you approve it.",
+    famFamilyCant: "Your messages, tasks, memories or location — unless you approve that exact share.",
+    famCare: "A care provider",
+    famCareCan: "Only the specific items you approve, with an expiry you set.",
+    famCareCant: "Anything else. Access ends when it expires or when you revoke it.",
+    roadTitle: "KIFAA watches the road",
+    roadLive: "Live today via Telegram (Muaqqib bot)",
+    roadText: "Approve a plan once, and KIFAA keeps watching the way there for you. About an hour before anything with a time and a place, a calm Telegram message tells you when to leave — based on the live drive to your destination, not a fixed guess.",
+    j1T: "You approve", j1: "The plan, and exactly what KIFAA may watch.",
+    j2T: "KIFAA watches traffic", j2: "The live drive to your destination.",
+    j3T: "Telegram leave-by ping", j3: "When to leave, to arrive calmly and early.",
+    j4T: "Plans change, it updates", j4: "Appointment moves? The leave-by moves too.",
+    j5T: "Cancelled, it stops", j5: "No nagging. Tracking ends with the plan.",
+    tgFrom: "Muaqqib \u00b7 Telegram",
+    tg1Big: "Leave by 7:40",
+    tg1: "Heavy traffic to Dubai Frame: 30 minutes, usually 21. Leave by 7:40 and you arrive 10 minutes early.",
+    tg2Big: "Leave by 7:55 now",
+    tg2: "Your appointment moved from 8:21 to 8:36, so your leave-by moved too: 7:40 \u2192 7:55. No need to rush.",
+    tg3Big: "Stopped tracking",
+    tg3: "That plan was cancelled, so KIFAA stopped watching the road for it. Nothing more will ping you.",
+    tg4Big: "Good morning",
+    tg4: "Your morning brief: today's plans in plain words, when to leave for each, and one gentle suggestion.",
+    tgNote: "Example messages, recreated here — the alerts and morning brief themselves are live today for connected accounts. Approving in the demo above is a simulation.",
+    diffLine: "Other apps remind you. KIFAA asks, watches, and updates you \u2014 and stops when plans change.",
+    gazeTitle: "Eyes, ears, hands \u2014 another way",
+    gazeText: "KIFAA is made first for older adults and people with disabilities — not as an afterthought. If touch is hard, if text is small, if typing is tiring, there is another way to say yes and no, and your answer still counts the same.",
+    gazeApprove: "Approve", gazeDeny: "Deny",
+    gazeCaption: "Look to choose. The gold ring fills while you look.",
+    gaze1: "Gaze control — with your own camera, on-device only, or an eye tracker: look at a button and a ring fills to confirm — with a longer, calmer dwell on Approve and Deny, so an important choice is never an accident.",
+    gaze2: "Single-switch scanning: one switch steps through the choices; press once to pick. Big targets, no precision needed.",
+    gaze3: "Voice in Arabic dialects (UAE, Saudi, Egypt, Jordan) and English — speak to KIFAA, and let it read back to you.",
+    gaze4: "Extra-large text, high contrast and plain language, in full Arabic right-to-left or English — set once, remembered.",
+    gaze5: "Family and carers help only inside the boundaries you approve. Accessibility never means giving up control.",
+    priceTitle: "Planned pricing",
+    priceNote: "KIFAA is in pilot. These are planned pilot prices, not yet charged — the person using KIFAA is always the one in control, whoever pays.",
+    tierPersonal: "Personal", tierPersonalPrice: "AED 29 / month",
+    tierPersonalText: "For you: planning, leave-time reminders, approvals, memories, voice and accessibility controls.",
+    tierFamily: "Family", tierFamilyPrice: "AED 49 / month",
+    tierFamilyText: "Everything in Personal, paid by family, plus approved sharing with the family members you choose.",
+    tierCare: "Care provider", tierCarePrice: "AED 39 / person / month",
+    tierCareText: "Per seat for care organisations supporting many people — each person still approves everything themselves.",
+    createAccount: "Create account", forgotPw: "Forgot password?",
+    authHelp: "New here? Create an account with your email and a password of at least 10 characters, or ask for a sign-in link. The demo above needs no account at all.",
+    badEmail: "That email address doesn't look right. Check it and try again.",
+    needPassword: "Type a password of at least 10 characters, with upper- and lower-case letters, a number and a symbol.",
+    signupSent: "Account created. Check your email and press the confirmation link, then sign in here.",
+    signupDone: "Welcome to KIFAA. You're signed in.",
+    resetSent: "Check your email for a link to set a new password.",
+    errInvalidLogin: "That email and password don't match an account. Check them, or use a sign-in link instead.",
+    errEmailTaken: "There is already an account with this email. Try signing in, or use Forgot password.",
+    errNotConfirmed: "Your email isn't confirmed yet. Press the confirmation link we sent you, then sign in.",
+    errRate: "Too many tries just now. Wait a minute and try again.",
+    errWeakPw: "That password is too weak. Use at least 10 characters, with upper- and lower-case letters, a number and a symbol.",
+    errGeneric: "Something went wrong. Try again in a moment.",
+    demoTitle: "KIFAA demo",
+    demoBanner: "Demo with sample data — a simulation on this page only. No sign-in, no account, and nothing is sent, booked, paid or shared. This is the same approval flow as the real app.",
+    demoReset: "Reset demo", demoBack: "Back to the start", demoResetDone: "Demo reset. The sample requests are back.",
+    demoUndoText: "Decision recorded in the demo audit log. Changed your mind?",
+    demoUndo: "Undo that decision", demoUndone: "Undone. The request is waiting again.",
+    demoUndoneMem: "Undone. The memory is waiting for your review again.",
+    demoDenyQ: "Deny this request? Nothing will be shared, and you can undo for one minute.",
+    demoDenyYes: "Yes, deny it",
+    demoMemDeleteQ: (label) => "Delete this memory — " + label + "? KIFAA will not remember it. You can undo for one minute.",
+    demoMemDeleteYes: "Yes, delete this memory",
+    demoEditConfirmQ: "Approve exactly this narrower version? In the demo it is only recorded — nothing is sent or shared.",
+    demoReqTitle: "Waiting for your approval",
+    demoMemTitle: "Memories KIFAA proposes",
+    demoMemHelp: "KIFAA never assumes: confirm, edit or delete what it would remember.",
+    demoAuditTitle: "Audit log", demoAuditHelp: "Every decision, with its time. In the real app this log is yours to read at any time.",
+    demoFlagTitle: "KIFAA flagged this request",
+    demoFlagText: "It asks for much more than it needs. KIFAA recommends: deny it, or narrow it to one thing for a short time.",
+    demoEdit: "Edit — share less", demoEditTitle: "Narrow this approval",
+    demoScope: "What may be shared", demoExpiry: "For how long", demoRecipient: "With whom",
+    expOnce: "Once only", exp7d: "7 days", expUntil: "Until I revoke it",
+    demoApproveNarrowed: "Approve this narrower version",
+    demoConfirmQ: "Approve exactly this? In the demo it is only recorded — nothing is sent or shared.",
+    demoConfirmRiskQ: "This is the flagged request, unchanged. Approving shares everything listed, with no end date. In the demo it is only recorded. Are you sure?",
+    demoApproved: "Approved in the demo. Nothing was sent or shared.",
+    demoNarrowedOk: "Approved, narrowed. Nothing was sent or shared.",
+    demoDenied: "Denied. Nothing was shared.",
+    demoRevoked: "Approval withdrawn. Access is off.",
+    demoDecided: "Decision recorded in the audit log.",
+    demoExpiresOn: (d) => "Expires " + d + ".",
+    demoNoExpiry: "No expiry — revoke it any time.",
+    demoOnceOnly: "One use only.",
+    demoNarrowedTag: "Narrowed by you",
+    demoEditEmpty: "Tick at least one thing to share, or deny the request instead.",
+    memKeep: "Keep", memEdit: "Edit", memSave: "Save memory",
+    demoMemKept: "Memory kept.", demoMemEdited: "Memory saved with your words.", demoMemDeleted: "Memory deleted.",
+    demoMemEmpty: "Type the memory in your words first.",
+    scope: { leave_time: "Leave-by reminder", appointment_time: "Appointment time", appointment_place: "Appointment place",
+             health_note: "The health note shown above", medication_list: "Medication list", family_contact: "A family contact",
+             all_messages: "All your messages", location_history: "Your full location history",
+             contacts: "All your contacts", photos: "Your photos", calendar_all: "Your whole calendar" },
+    recipient: { you: "Only you", sara: "Sara (your daughter)", familycare: "FamilyCare Plus app" },
+    auditType: { demo_started: "Demo started with sample data", demo_reset: "Demo reset to sample data", approved: "Approved", approved_narrowed: "Approved, narrowed",
+                 denied: "Denied", revoked: "Approval withdrawn", undo: "Decision undone",
+                 memory_keep: "Memory kept", memory_edit: "Memory edited and kept", memory_delete: "Memory deleted" },
   },
   ar: {
     title: "موافقات كفاءة", langBtn: "English", refresh: "تحديث", signOut: "تسجيل الخروج",
@@ -1101,12 +1537,32 @@ const T = {
     skipChat: "انتقل إلى المحادثة", chatLogLabel: "المحادثة مع كفاءة", choicesLabel: "خيارات الرد",
     phrasesLabel: "طلبات سريعة", somethingElse: "شيء آخر…", choiceKey: "Alt+",
     gazeTitle: "التحكم بالنظر والمفتاح",
-    gazeHelp: "استخدم كفاءة بدون لوحة مفاتيح أو فأرة. التثبيت يعمل مع جهاز تتبع العين أو فأرة الرأس التي تحرّك المؤشر: ثبّت نظرك على الزر فيُختار عندما تمتلئ الدائرة. المسح بالمفتاح يبرز مجموعة أزرار ثم زرًا واحدًا كل مرة، فاضغط مفتاحك (المسافة أو Enter) للاختيار. تبقى هذه الإعدادات على هذا الجهاز.",
+    gazeHelp: "استخدم كفاءة بدون لوحة مفاتيح أو فأرة. التثبيت يعمل مع جهاز تتبع العين أو فأرة الرأس التي تحرّك المؤشر: ثبّت نظرك على الزر فيُختار عندما تمتلئ الدائرة. تتبع العين بالكاميرا يستخدم كاميرا هذا الجهاز بإذنك، وبالكامل على الجهاز. المسح بالمفتاح يبرز مجموعة أزرار ثم زرًا واحدًا كل مرة، فاضغط مفتاحك (المسافة أو Enter) للاختيار. تبقى هذه الإعدادات على هذا الجهاز.",
     gazeMode: "طريقة التحكم", gazeOff: "متوقف", gazeDwell: "التثبيت (تتبع العين أو فأرة الرأس)", gazeSwitch: "المسح بمفتاح واحد",
     gazeDwellTime: "مدة التثبيت", gazeScanTime: "سرعة المسح (المدة على كل خطوة)", secs: (n) => `${n} ثانية`,
     gazeSpeak: "انطق كل خطوة أثناء المسح",
     gazeHint: "أزرار الموافقة والرفض والأزرار المهمة تحتاج تثبيتًا أطول. بعد الاختيار، أبعد المؤشر عن الزر قبل اختيار جديد. استخدم الإيقاف المؤقت لتنظر حولك دون اختيار شيء. في المحادثة، يفتح زر لوحة المفاتيح لوحة على الشاشة مع اقتراحات للكلمات.",
     gazePause: "إيقاف النظر مؤقتًا", gazeResume: "استئناف النظر", gazePausedMsg: "تم إيقاف النظر مؤقتًا. ثبّت على «استئناف النظر» للمتابعة.", gazeOnMsg: "النظر مفعّل.",
+    camMode: "تتبع العين بالكاميرا (كاميرا هذا الجهاز)", camTry: "جرّب تتبع العين بالكاميرا",
+    camPrivacy: "تبقى الكاميرا على هذا الجهاز. لا يُرفع الفيديو ولا يُسجَّل أبدًا — كفاءة يحسب فقط أين تنظر، هنا في متصفحك.",
+    camStart: "تشغيل الكاميرا", camResume: "اضغط لتشغيل الكاميرا", camStop: "إيقاف الكاميرا",
+    camCalibrate: "المعايرة (انظر إلى ٥ نقاط)", camHidePreview: "إخفاء معاينة الكاميرا",
+    camPreviewLabel: "معاينة الكاميرا، معكوسة كالمرآة. لا تغادر هذا الجهاز أبدًا.",
+    camHint: "اجلس مواجهًا للكاميرا في إضاءة جيدة. عايِر مرة واحدة لتلحق النقطة الذهبية بعينيك، ثم ثبّت نظرك على الزر حتى تمتلئ الحلقة. الموافقة والرفض يحتاجان نظرة أطول. إيقاف النظر مؤقتًا يتيح لك النظر حولك بأمان.",
+    camStatusOff: "الكاميرا متوقفة. لا شيء يُراقَب.",
+    camStatusStarting: "نطلب إذن الكاميرا من متصفحك…",
+    camStatusLoading: "الكاميرا تعمل. جارٍ تحميل نموذج تتبع العين (تنزيل لمرة واحدة؛ فيديوك لا يغادر هذا الجهاز أبدًا)…",
+    camStatusLooking: "الكاميرا تعمل. نبحث عن وجهك…",
+    camStatusTracking: "نتتبع عينيك. النقطة الذهبية تُظهر أين تنظر.",
+    camStatusLost: "لا أرى وجهك. اقترب من الضوء وواجه الكاميرا.",
+    camStatusDenied: "لم يُمنح إذن الكاميرا، فلا يمكن بدء تتبع العين. للسماح، افتح إعدادات الموقع في متصفحك لهذه الصفحة واجعل الكاميرا «سماح»، ثم اضغط تشغيل الكاميرا مجددًا. وضعا التثبيت والمفتاح يعملان دون كاميرا.",
+    camStatusNoCamera: "لم نجد كاميرا في هذا الجهاز. يمكنك استخدام التثبيت مع جهاز تتبع عين، أو المسح بمفتاح واحد.",
+    camStatusLoadFail: "تعذّر تحميل نموذج تتبع العين (تحقق من اتصالك وحاول مجددًا). يمكنك استخدام التثبيت مع جهاز تتبع عين، أو المسح بمفتاح واحد.",
+    camStatusUnsupported: "هذا المتصفح لا يدعم الكاميرا هنا. يمكنك استخدام التثبيت مع جهاز تتبع عين، أو المسح بمفتاح واحد.",
+    camCalTitle: "معايرة تتبع العين",
+    camCalLook: "انظر إلى النقطة وأبقِ رأسك ثابتًا…",
+    camCalDone: "حُفظت المعايرة على هذا الجهاز. يجب أن تلحق النقطة الذهبية بعينيك الآن.",
+    camCalSkip: "تخطي المعايرة", camCalSkipped: "نستخدم الربط القياسي. يمكنك المعايرة في أي وقت من الإعدادات.",
     scanBack: "رجوع", scanStart: "المسح بالمفتاح مفعّل. اضغط مفتاحك للاختيار.",
     kbdBtn: "لوحة المفاتيح", kbdHide: "إخفاء لوحة المفاتيح", kbdLabel: "لوحة مفاتيح على الشاشة", kbdSugg: "اقتراحات الكلمات", kbdSpace: "مسافة", kbdDel: "حذف",
     kbdClear: "مسح الكل", kbdSend: "إرسال", kbdClose: "إغلاق", kbdNum: "123", kbdLetters: "أبج", kbdOther: "EN",
@@ -1135,7 +1591,7 @@ const T = {
     todayTitle: "اليوم", todayEmpty: "لا شيء بوقت محدد اليوم.", openTitle: "مهام مفتوحة",
     leaveBy: "اخرج قبل", driveMin: "دقيقة بالسيارة",
     heroTitle: "يومك، مرتّب بهدوء.",
-    heroText: "كفاءة يخطط معك، ويذكّرك متى تخرج، ويستأذنك قبل أي شيء يُنفَّذ باسمك. سجّل الدخول للمتابعة.",
+    heroText: "كفاءة يخطط معك، ويذكّرك متى تخرج، ويستأذنك قبل أي شيء يُنفَّذ باسمك — بلغة بسيطة، وبالصوت، وعلى مهلك.",
     chatPlaceholder: "اكتب، أو اضغط تحدّث…",
     greetMorning: "صباح الخير", greetAfternoon: "مساء الخير", greetEvening: "مساء الخير", textSize: "حجم النص", sizeNormal: "عادي", sizeLarge: "كبير", sizeXLarge: "كبير جدًا",
     optContrast: "تباين عالٍ", optSpacing: "مسافات أكبر بين الأسطر والكلمات",
@@ -1195,8 +1651,13 @@ const T = {
     adminHelp: "ادعُ مستخدمي التجربة وشاهد كيف يُستخدم كفاءة. أرقام إجمالية فقط: لا تظهر هنا أي رسائل أو أماكن أو مواعيد.",
     invTitle: "دعوة شخص", invEmail: "بريده الإلكتروني", invGo: "إنشاء رابط دعوة",
     invHelp: "لا يُرسَل أي بريد. ستحصل على رابط دخول ترسله بنفسك بشكل خاص. يستطيع المدعوون بدء 3 محادثات مع كفاءة يوميًا.",
-    invLinkFor: (e) => "رابط الدخول لـ " + e, invCopy: "نسخ الرابط", invCopied: "تم نسخ الرابط.",
-    invLinkNote: "يعمل مرة واحدة وتنتهي صلاحيته بعد ساعة تقريبًا. أرسله بشكل خاص، مثلًا في رسالة مباشرة: من يملك الرابط يستطيع الدخول باسم هذا الشخص.",
+    invArriveTitle: "أنت مدعو لتجربة كفاءة",
+    invArriveText: "كفاءة مساعد شخصي ينظّم يومك وينبّهك إلى الزحام ويرتّب تقويمك. اختر «متابعة» لتسجيل الدخول، ثم اختر كلمة مرور لتدخل بها لاحقًا.",
+    invArriveGo: "متابعة", invArriveSignIn: "الذهاب إلى تسجيل الدخول",
+    invArriveBad: "انتهت صلاحية رابط الدعوة هذا أو استُخدم من قبل. اطلب رابطًا جديدًا ممن دعاك. وإن كنت قد اخترت كلمة مرور، فسجّل الدخول بها.",
+    invArriveError: "حدث خطأ. حاول مرة أخرى بعد قليل.",
+    invLinkFor: (e) => "رابط الدعوة لـ " + e, invCopy: "نسخ الرابط", invCopied: "تم نسخ الرابط.",
+    invLinkNote: "صالح لمدة 7 أيام ويعمل مرة واحدة. إنشاء رابط جديد للشخص نفسه يلغي الرابط القديم. أرسله بشكل خاص، مثلًا في رسالة مباشرة: إلى أن يُستخدم، يستطيع من يملك الرابط الدخول باسم هذا الشخص.",
     invNew: "أُنشئ الحساب وأُضيف إلى التجربة.", invExisting: "لدى هذا الشخص حساب من قبل، وقد أُضيف الآن إلى التجربة.",
     invAgain: "مشارك في التجربة من قبل. هذا رابط جديد.", invBadEmail: "أدخل بريدًا إلكترونيًا صحيحًا.",
     partTitle: "المشاركون", partEmpty: "لم تُرسَل أي دعوة بعد.", partEmail: "البريد", partInvited: "تاريخ الدعوة",
@@ -1238,6 +1699,123 @@ const T = {
     pwTitle: "كلمة مرور الدخول", pwHelp: "10 أحرف على الأقل، فيها حروف إنجليزية كبيرة وصغيرة ورقم ورمز.",
     pwNew: "كلمة المرور الجديدة", pwAgain: "اكتبها مرة أخرى", pwSave: "حفظ كلمة المرور", pwSaved: "حُفظت كلمة المرور. يمكنك الدخول بها الآن.",
     pwMismatch: "كلمتا المرور غير متطابقتين.", pwShort: "استخدم 10 أحرف على الأقل.",
+    demoCta: "جرّب العرض — دون تسجيل دخول",
+    demoCtaNote: "دقيقتان، ببيانات تجريبية فقط. لا شيء مما تفعله في العرض يغادر هذه الصفحة.",
+    judgeNote: "لمحكّمي البطولة: التطبيق الكامل بعد تسجيل الدخول (المحادثة والتقويم وتنبيهات الطريق) موجود في حساب تجربة المحكّمين — بريده وكلمة مروره في ملف التقديم. العرض أدناه لا يحتاج أي حساب.",
+    whoTitle: "لك أنت أولًا",
+    whoText: "كفاءة مساعد شخصي هادئ لكبار السن ولكل من يريد مساعدة في يومه دون أن يتنازل عن التحكم — وللعائلة التي تدعمه. يخطط، ويذكّرك متى تخرج، ويجهّز الرسائل والحجوزات والمشاركات. ثم يتوقف ويسألك.",
+    accessText: "مصمم ليكون سهل الاستخدام: نص كبير جدًا، تباين عالٍ، لغة بسيطة، صوت باللهجات العربية (الإمارات والسعودية ومصر والأردن) والإنجليزية، عربية كاملة من اليمين لليسار، وتحكم بالنظر أو بمفتاح واحد — مع انتظار أطول على زرّي الموافقة والرفض حتى لا تكون اللمسة المهمة صدفة أبدًا.",
+    howTitle: "كيف يعمل كفاءة",
+    how1T: "١. كفاءة يجهّز", how1: "يقوم بالعمل الشاق — يتحقق من الطريق، يكتب مسودة الرسالة، يجمع ما سيشاركه الطلب — ويعرض عليك التفاصيل بالضبط.",
+    how2T: "٢. أنت توافق", how2: "لا شيء يحدث دون موافقتك. الموافقة بخطوتين ومرتبطة بالتفاصيل المعروضة بالضبط: إذا تغيّر الطلب، لم تعد موافقتك سارية. ويمكنك تضييقها — بيانات أقل ووقت أقصر — أو الرفض.",
+    how3T: "٣. تم، وسُجّل", how3: "ينفّذه كفاءة مرة واحدة ويكتبه في سجلّك. غيّرت رأيك؟ اسحب الموافقة قبل استخدامها، أو ألغِ الوصول في أي وقت. في هذه التجربة تعمل الموافقات كمحاكاة: تُسجَّل القرارات ولا يُرسل أو يُحجز أو يُدفع شيء (تغييرات تقويم Google الخاص بك هي الاستثناء الحقيقي الوحيد).",
+    safetyTitle: "الموافقة أولًا، بالتصميم",
+    safety1: "يستأذنك كفاءة قبل أي شيء يُنفَّذ باسمك — وينبّهك بلغة بسيطة إذا طلب أحدهم أكثر مما يحتاج، ويوصيك بالرفض أو التضييق.",
+    safety2: "الموافقة محدودة ويمكن أن تنتهي: مرة واحدة، أو ٧ أيام، أو حتى تلغيها. وكل قرار في سجلّ يمكنك قراءته.",
+    safety3: "الذكريات تُقترح ولا تُفترض: أنت تؤكد أو تعدّل أو تحذف ما يتذكره كفاءة عنك.",
+    safety4: "تقليل البيانات: يطلب كفاءة أقل ما يمكن، ويحتفظ بالموافقات والنشاط ٣٠ يومًا، ولا يبيع البيانات ولا يعرض إعلانات. انظر سياسة الخصوصية أدناه.",
+    famWho: "من", famCan: "يمكنه رؤية", famCant: "لا يمكنه رؤية",
+    famYou: "أنت", famYouCan: "كل شيء: يومك ورسائلك وذكرياتك وموافقاتك وسجلّك.",
+    famYouCant: "—",
+    famFamily: "مساعد من العائلة تختاره",
+    famFamilyCan: "فقط ما توافق على مشاركته، وللمدة التي توافق عليها.",
+    famFamilyCant: "رسائلك أو مهامك أو ذكرياتك أو موقعك — إلا إذا وافقت على تلك المشاركة بالضبط.",
+    famCare: "مقدّم رعاية",
+    famCareCan: "فقط العناصر المحددة التي توافق عليها، بانتهاء تحدده أنت.",
+    famCareCant: "أي شيء آخر. ينتهي الوصول عند انتهائه أو عند إلغائك له.",
+    roadTitle: "كفاءة يراقب الطريق عنك",
+    roadLive: "يعمل اليوم عبر تيليجرام (بوت مُعقِّب)",
+    roadText: "وافق على الخطة مرة واحدة، وسيواصل كفاءة مراقبة الطريق إليها عنك. قبل نحو ساعة من أي موعد له وقت ومكان، تصلك رسالة تيليجرام هادئة تخبرك متى تخرج — بناءً على زمن القيادة الحي إلى وجهتك، لا على تخمين ثابت.",
+    j1T: "أنت توافق", j1: "على الخطة، وعلى ما يجوز لكفاءة مراقبته بالضبط.",
+    j2T: "كفاءة يراقب الحركة", j2: "زمن القيادة الحي إلى وجهتك.",
+    j3T: "تنبيه وقت الخروج", j3: "متى تخرج لتصل بهدوء وقبل الموعد.",
+    j4T: "تتغير الخطة، فيتحدّث", j4: "تأجل الموعد؟ يتحرك وقت الخروج معه.",
+    j5T: "أُلغي، فيتوقف", j5: "لا إزعاج. تنتهي المتابعة مع الخطة.",
+    tgFrom: "مُعقِّب · تيليجرام",
+    tg1Big: "اخرج قبل ٧:٤٠",
+    tg1: "حركة كثيفة إلى برواز دبي: ٣٠ دقيقة، عادةً ٢١. اخرج قبل ٧:٤٠ وتصل قبل الموعد بـ١٠ دقائق.",
+    tg2Big: "اخرج قبل ٧:٥٥ الآن",
+    tg2: "انتقل موعدك من ٨:٢١ إلى ٨:٣٦، فتحرك وقت خروجك أيضًا: ٧:٤٠ ← ٧:٥٥. لا داعي للعجلة.",
+    tg3Big: "توقفت المتابعة",
+    tg3: "أُلغيت تلك الخطة، فتوقف كفاءة عن مراقبة الطريق لها. لن يصلك شيء آخر عنها.",
+    tg4Big: "صباح الخير",
+    tg4: "ملخص صباحك: خطط اليوم بكلمات بسيطة، ومتى تخرج لكل منها، واقتراح واحد لطيف.",
+    tgNote: "رسائل مثال أُعيد رسمها هنا — أما التنبيهات وملخص الصباح فيعملان فعليًا اليوم للحسابات المتصلة. والموافقة في العرض أعلاه محاكاة.",
+    diffLine: "التطبيقات الأخرى تذكّرك. أما كفاءة فيستأذنك، ويراقب عنك، ويحدّثك — ويتوقف عندما تتغير الخطط.",
+    gazeTitle: "عيون وآذان وأيدٍ — بطريقة أخرى",
+    gazeText: "صُنع كفاءة أولًا لكبار السن وللأشخاص ذوي الإعاقة — لا كإضافة لاحقة. إن كان اللمس صعبًا، أو النص صغيرًا، أو الكتابة متعبة، فهناك طريقة أخرى لتقول نعم ولا، ويبقى جوابك بنفس القيمة.",
+    gazeApprove: "موافقة", gazeDeny: "رفض",
+    gazeCaption: "انظر لتختار. تمتلئ الحلقة الذهبية وأنت تنظر.",
+    gaze1: "التحكم بالنظر — بكاميرتك أنت، على الجهاز فقط، أو بجهاز تتبع عين: انظر إلى الزر فتمتلئ حلقة للتأكيد — مع انتظار أطول وأهدأ على زرّي الموافقة والرفض، حتى لا يكون الاختيار المهم صدفة أبدًا.",
+    gaze2: "المسح بمفتاح واحد: مفتاح واحد يتنقل بين الخيارات، وضغطة واحدة تختار. أهداف كبيرة دون حاجة إلى دقة.",
+    gaze3: "صوت باللهجات العربية (الإمارات والسعودية ومصر والأردن) والإنجليزية — تحدّث إلى كفاءة، ودعه يقرأ لك.",
+    gaze4: "نص كبير جدًا وتباين عالٍ ولغة بسيطة، بعربية كاملة من اليمين لليسار أو بالإنجليزية — اضبطها مرة وتُحفظ.",
+    gaze5: "العائلة ومقدّمو الرعاية يساعدون فقط داخل الحدود التي توافق عليها. سهولة الاستخدام لا تعني أبدًا التنازل عن التحكم.",
+    priceTitle: "الأسعار المخططة",
+    priceNote: "كفاءة في مرحلة تجريبية. هذه أسعار مخططة للتجربة ولم تُحصَّل بعد — والشخص الذي يستخدم كفاءة هو دائمًا صاحب التحكم، أيًّا كان من يدفع.",
+    tierPersonal: "الشخصي", tierPersonalPrice: "٢٩ درهمًا / شهر",
+    tierPersonalText: "لك: التخطيط وتذكير وقت الخروج والموافقات والذكريات والصوت وأدوات سهولة الاستخدام.",
+    tierFamily: "العائلة", tierFamilyPrice: "٤٩ درهمًا / شهر",
+    tierFamilyText: "كل ما في الشخصي، تدفعه العائلة، مع مشاركة معتمدة منك مع أفراد العائلة الذين تختارهم.",
+    tierCare: "مقدّم الرعاية", tierCarePrice: "٣٩ درهمًا / شخص / شهر",
+    tierCareText: "لكل شخص في مؤسسات الرعاية التي تدعم كثيرين — وكل شخص ما زال يوافق على كل شيء بنفسه.",
+    createAccount: "إنشاء حساب", forgotPw: "نسيت كلمة المرور؟",
+    authHelp: "جديد هنا؟ أنشئ حسابًا ببريدك وكلمة مرور من ١٠ أحرف على الأقل، أو اطلب رابط دخول. العرض أعلاه لا يحتاج أي حساب.",
+    badEmail: "يبدو أن هذا البريد غير صحيح. تحقق منه وحاول مجددًا.",
+    needPassword: "اكتب كلمة مرور من ١٠ أحرف على الأقل، فيها حروف كبيرة وصغيرة ورقم ورمز.",
+    signupSent: "أُنشئ الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول هنا.",
+    signupDone: "أهلًا بك في كفاءة. أنت مسجّل الدخول.",
+    resetSent: "افتح بريدك واضغط الرابط لتعيين كلمة مرور جديدة.",
+    errInvalidLogin: "هذا البريد وكلمة المرور لا يطابقان أي حساب. تحقق منهما، أو استخدم رابط الدخول.",
+    errEmailTaken: "يوجد حساب بهذا البريد من قبل. جرّب تسجيل الدخول، أو «نسيت كلمة المرور».",
+    errNotConfirmed: "لم يُؤكَّد بريدك بعد. اضغط رابط التأكيد الذي أرسلناه، ثم سجّل الدخول.",
+    errRate: "محاولات كثيرة الآن. انتظر دقيقة وحاول مجددًا.",
+    errWeakPw: "كلمة المرور ضعيفة. استخدم ١٠ أحرف على الأقل، فيها حروف كبيرة وصغيرة ورقم ورمز.",
+    errGeneric: "حدث خطأ ما. حاول مجددًا بعد قليل.",
+    demoTitle: "عرض كفاءة",
+    demoBanner: "عرض ببيانات تجريبية — محاكاة في هذه الصفحة فقط. دون تسجيل دخول ودون حساب، ولا يُرسل أو يُحجز أو يُدفع أو يُشارك أي شيء. هذه هي خطوات الموافقة نفسها في التطبيق الحقيقي.",
+    demoReset: "إعادة ضبط العرض", demoBack: "عودة إلى البداية", demoResetDone: "أُعيد ضبط العرض. عادت الطلبات التجريبية.",
+    demoUndoText: "سُجّل القرار في سجلّ العرض. غيّرت رأيك؟",
+    demoUndo: "التراجع عن هذا القرار", demoUndone: "تم التراجع. الطلب بانتظارك مجددًا.",
+    demoUndoneMem: "تم التراجع. الذكرى بانتظار مراجعتك مجددًا.",
+    demoDenyQ: "هل ترفض هذا الطلب؟ لن يُشارك شيء، ويمكنك التراجع لمدة دقيقة.",
+    demoDenyYes: "نعم، ارفضه",
+    demoMemDeleteQ: (label) => "هل تحذف هذه الذكرى — " + label + "؟ لن يتذكرها كفاءة. يمكنك التراجع لمدة دقيقة.",
+    demoMemDeleteYes: "نعم، احذف هذه الذكرى",
+    demoEditConfirmQ: "هل توافق على هذه النسخة الأضيق بالضبط؟ في العرض يُسجَّل فقط — لن يُرسل أو يُشارك شيء.",
+    demoReqTitle: "بانتظار موافقتك",
+    demoMemTitle: "ذكريات يقترحها كفاءة",
+    demoMemHelp: "كفاءة لا يفترض أبدًا: أكّد أو عدّل أو احذف ما سيتذكره.",
+    demoAuditTitle: "السجلّ", demoAuditHelp: "كل قرار مع وقته. في التطبيق الحقيقي هذا السجلّ لك تقرأه في أي وقت.",
+    demoFlagTitle: "نبّهك كفاءة إلى هذا الطلب",
+    demoFlagText: "يطلب أكثر بكثير مما يحتاج. يوصي كفاءة: ارفضه، أو ضيّقه إلى شيء واحد لوقت قصير.",
+    demoEdit: "تعديل — مشاركة أقل", demoEditTitle: "تضييق هذه الموافقة",
+    demoScope: "ما الذي يمكن مشاركته", demoExpiry: "لأي مدة", demoRecipient: "مع من",
+    expOnce: "مرة واحدة فقط", exp7d: "٧ أيام", expUntil: "حتى ألغيه",
+    demoApproveNarrowed: "الموافقة على هذه النسخة الأضيق",
+    demoConfirmQ: "هل توافق على هذا بالضبط؟ في العرض يُسجَّل فقط — لن يُرسل أو يُشارك شيء.",
+    demoConfirmRiskQ: "هذا هو الطلب المنبَّه إليه دون تغيير. الموافقة تشارك كل ما هو مذكور، دون تاريخ انتهاء. في العرض يُسجَّل فقط. هل أنت متأكد؟",
+    demoApproved: "وافقت في العرض. لم يُرسل أو يُشارك شيء.",
+    demoNarrowedOk: "وافقت بعد التضييق. لم يُرسل أو يُشارك شيء.",
+    demoDenied: "رفضت. لم يُشارك شيء.",
+    demoRevoked: "سُحبت الموافقة. الوصول متوقف.",
+    demoDecided: "سُجّل القرار في السجلّ.",
+    demoExpiresOn: (d) => "ينتهي في " + d + ".",
+    demoNoExpiry: "دون انتهاء — ألغِه في أي وقت.",
+    demoOnceOnly: "لمرة واحدة فقط.",
+    demoNarrowedTag: "ضيّقتها أنت",
+    demoEditEmpty: "اختر شيئًا واحدًا على الأقل للمشاركة، أو ارفض الطلب.",
+    memKeep: "الاحتفاظ", memEdit: "تعديل", memSave: "حفظ الذكرى",
+    demoMemKept: "احتُفظ بالذكرى.", demoMemEdited: "حُفظت الذكرى بكلماتك.", demoMemDeleted: "حُذفت الذكرى.",
+    demoMemEmpty: "اكتب الذكرى بكلماتك أولًا.",
+    scope: { leave_time: "تذكير وقت الخروج", appointment_time: "وقت الموعد", appointment_place: "مكان الموعد",
+             health_note: "الملاحظة الصحية المعروضة أعلاه", medication_list: "قائمة الأدوية", family_contact: "جهة اتصال من العائلة",
+             all_messages: "كل رسائلك", location_history: "سجلّ موقعك الكامل",
+             contacts: "كل جهات اتصالك", photos: "صورك", calendar_all: "تقويمك كله" },
+    recipient: { you: "أنت فقط", sara: "سارة (ابنتك)", familycare: "تطبيق FamilyCare Plus" },
+    auditType: { demo_started: "بدأ العرض ببيانات تجريبية", demo_reset: "أُعيد ضبط العرض إلى البيانات التجريبية", approved: "وافقت", approved_narrowed: "وافقت بعد التضييق",
+                 denied: "رفضت", revoked: "سُحبت الموافقة", undo: "تُراجع عن القرار",
+                 memory_keep: "احتُفظ بذكرى", memory_edit: "عُدّلت ذكرى واحتُفظ بها", memory_delete: "حُذفت ذكرى" },
   },
 };
 let lang = localStorage.getItem("kifaa-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
@@ -1259,6 +1837,13 @@ function applyLang() {
   $("lang").lang = lang === "ar" ? "en" : "ar";
   if (window.gazeReady) gazeRelabel(); // set once the gaze section below has run
   if (window.pilotReady) pilotRelabel();
+  if (window.demoReady) renderDemo();
+  const pn = $("prefs-note");
+  if (pn && pn.dataset.key) pn.textContent = t(pn.dataset.key);
+  if (lastSay.key) say(t(lastSay.key), lastSay.isError, lastSay.key);
+  document.querySelectorAll("[data-status-key]").forEach((n) => {
+    if (n.id !== "auth-status") n.textContent = t(n.dataset.statusKey);
+  });
 }
 
 // ---------- Helpers (all user and agent text is set with textContent, never as HTML) ----------
@@ -1275,18 +1860,40 @@ function el(tag, props = {}, ...kids) {
 }
 function fmtTime(iso) {
   if (!iso) return "";
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-GB", {
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-arab" : "en-GB", {
     weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
   }).format(new Date(iso));
 }
-function say(msg, isError = false) {
+let lastSay = { msg: "", isError: false, key: null };
+function say(msg, isError = false, key = null) {
+  lastSay = { msg, isError, key };
   const s = $("status");
   s.textContent = msg;
   s.className = isError ? "error" : "";
+  const inline = $("auth-status");
+  if (inline) {
+    inline.textContent = msg;
+    inline.className = "inline-status" + (isError ? " error" : "");
+    if (key) inline.dataset.statusKey = key; else delete inline.dataset.statusKey;
+  }
 }
 // After an action re-renders a list, focus would fall back to the page body; put it on the section heading.
 function focusSection(id) { const h = $(id); if (h) h.focus({ preventScroll: false }); }
-function errMsg(e) { return (e && (e.message || e.error_description)) || String(e); }
+function errKey(e) {
+  const raw = String((e && (e.message || e.error_description)) || e || "");
+  if (raw) console.error("KIFAA:", raw);
+  const m = raw.toLowerCase();
+  if (/invalid login|invalid credentials/.test(m)) return "errInvalidLogin";
+  if (/already registered|already exists|user already/.test(m)) return "errEmailTaken";
+  if (/email not confirmed|not confirmed/.test(m)) return "errNotConfirmed";
+  if (/rate limit|too many|over_email_send_rate_limit/.test(m)) return "errRate";
+  if (/password/.test(m) && /weak|short|least|characters|pwned/.test(m)) return "errWeakPw";
+  if (/invalid format|unable to validate|invalid email/.test(m)) return "badEmail";
+  return "errGeneric";
+}
+function errMsg(e) { return t(errKey(e)); }
+const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const strongPw = (v) => v.length >= 10 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v);
 function paramValue(v) { return typeof v === "string" ? v : JSON.stringify(v, null, 2); }
 function paramsList(obj) {
   const dl = el("dl", { class: "params" });
@@ -1479,19 +2086,23 @@ function renderCompare(c) {
 }
 
 // ---------- Views: Home (conversation + today) and Settings ----------
-const viewFromHash = () => location.hash === "#settings" ? "settings" : location.hash === "#compare" ? "compare" : location.hash === "#admin" ? "admin" : "home";
+const viewFromHash = () => location.hash === "#settings" ? "settings" : location.hash === "#compare" ? "compare" : location.hash === "#admin" ? "admin" : location.hash === "#demo" ? "demo" : "home";
 let isAdmin = false;
 let view = viewFromHash();
 let profileName = "";
 function renderView() {
   const signedIn = !!signedInUser;
   const settings = view === "settings", compare = view === "compare", admin = view === "admin" && isAdmin && signedIn;
+  const demo = view === "demo";
   $("view-admin").classList.toggle("hidden", !admin);
   $("admin-btn").classList.toggle("hidden", !isAdmin || !signedIn || admin);
   $("view-settings").classList.toggle("hidden", !settings);
   $("view-compare").classList.toggle("hidden", !compare || !signedIn);
-  $("app").classList.toggle("hidden", settings || compare || admin || !signedIn);
-  $("signin").classList.toggle("hidden", settings || signedIn);
+  $("view-demo").classList.toggle("hidden", !demo);
+  $("invite").classList.toggle("hidden", !inviteOpen || settings || demo);
+  if (inviteOpen && !settings && !demo && !inviteFocused) { inviteFocused = true; setTimeout(() => $("invite-h").focus(), 0); }
+  $("app").classList.toggle("hidden", inviteOpen || settings || compare || admin || demo || !signedIn);
+  $("signin").classList.toggle("hidden", inviteOpen || settings || demo || signedIn);
   document.querySelectorAll(".signed-only").forEach((n) => n.classList.toggle("hidden", !signedIn));
   $("settings-btn").classList.toggle("hidden", settings);
   $("home-btn").classList.toggle("hidden", view === "home");
@@ -1500,8 +2111,10 @@ function renderView() {
 }
 function showView(v) {
   view = v;
-  history.replaceState(null, "", v === "settings" ? "#settings" : v === "compare" ? "#compare" : v === "admin" ? "#admin" : location.pathname + location.search);
+  say(""); // a message from the last screen never follows you to the next
+  history.replaceState(null, "", v === "settings" ? "#settings" : v === "compare" ? "#compare" : v === "admin" ? "#admin" : v === "demo" ? "#demo" : location.pathname + location.search);
   renderView();
+  if (v === "demo") { enterDemo(); $("demo-h").focus(); }
   if (v === "settings") $("settings-h").focus();
   else if (v === "compare" && signedInUser) { $("cmpv-h").focus(); window.cmpEnter(); }
   else if (v === "admin" && isAdmin && signedInUser) { $("admin-h").focus(); adminEnter(); }
@@ -1512,7 +2125,9 @@ $("settings-btn").addEventListener("click", () => showView("settings"));
 $("home-btn").addEventListener("click", () => showView("home"));
 $("compare-btn").addEventListener("click", () => showView("compare"));
 $("brand-link").addEventListener("click", (ev) => { ev.preventDefault(); showView("home"); });
-window.addEventListener("hashchange", () => { view = viewFromHash(); renderView(); if (view === "compare" && signedInUser) window.cmpEnter();
+window.addEventListener("hashchange", () => { view = viewFromHash(); say(""); renderView();
+  if (view === "demo") enterDemo();
+  if (view === "compare" && signedInUser) window.cmpEnter();
   if (view === "admin" && isAdmin && signedInUser) adminEnter(); });
 $("admin-btn").addEventListener("click", () => showView("admin"));
 
@@ -1522,7 +2137,7 @@ function renderHello() {
   $("hello").textContent = profileName ? g + "، ".replace("، ", lang === "ar" ? "، " : ", ") + profileName : g;
 }
 function fmtClock(iso, tz) {
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date(iso));
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-arab" : "en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz }).format(new Date(iso));
 }
 async function loadToday() {
   const [today, prof] = await Promise.all([db.rpc("get_today"), db.from("profiles").select("display_name").maybeSingle()]);
@@ -1531,7 +2146,7 @@ async function loadToday() {
   if (today.error || !today.data) return;
   const d = today.data, tz = d.timezone || undefined;
   try {
-    $("today-date").textContent = new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-GB",
+    $("today-date").textContent = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-arab" : "en-GB",
       { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(new Date());
   } catch { $("today-date").textContent = d.date || ""; }
   const now = Date.now();
@@ -1998,9 +2613,10 @@ function prefsForServer() {
 async function saveDisplay() {
   localStorage.setItem("kifaa-display", JSON.stringify(display));
   applyDisplay();
-  if (!signedInUser) { $("prefs-note").textContent = t("prefsLocal"); return; }
+  if (!signedInUser) { $("prefs-note").dataset.key = "prefsLocal"; $("prefs-note").textContent = t("prefsLocal"); return; }
   const { error } = await db.rpc("set_format_prefs", { p_prefs: prefsForServer() });
-  $("prefs-note").textContent = t(error ? "prefsFailed" : "prefsSaved");
+  $("prefs-note").dataset.key = error ? "prefsFailed" : "prefsSaved";
+  $("prefs-note").textContent = t($("prefs-note").dataset.key);
 }
 async function loadDisplayFromAccount() {
   const { data, error } = await db.from("user_preferences").select("format_prefs").maybeSingle();
@@ -2020,7 +2636,6 @@ $("opt-hc").addEventListener("change", (e) => { display.contrast = e.target.chec
 $("opt-wide").addEventListener("change", (e) => { display.spacing = e.target.checked ? "wide" : "normal"; saveDisplay(); });
 $("opt-plain").addEventListener("change", (e) => { display.plain_language = e.target.checked; saveDisplay(); });
 applyDisplay();
-$("display-btn").addEventListener("click", () => { showView("settings"); $("display-h").focus(); });
 
 // ---------- Compare (kifaa-compare edge function; the Google key stays on the server) ----------
 // Restaurants and hotels come live from Google Maps; nothing from Google is stored, only which places the
@@ -2415,16 +3030,39 @@ async function showFor(session) {
 $("pw-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const email = $("email").value.trim(), password = $("password").value;
+  if (!email) return say(t("needEmail"), true, "needEmail");
+  if (!validEmail(email)) return say(t("badEmail"), true, "badEmail");
   if (!password) return $("magic").click();
   const { error } = await db.auth.signInWithPassword({ email, password });
   $("password").value = "";
-  if (error) say(errMsg(error), true);
+  if (error) say(errMsg(error), true, errKey(error));
 });
 $("magic").addEventListener("click", async () => {
   const email = $("email").value.trim();
-  if (!email) return say(t("needEmail"), true);
+  if (!email) return say(t("needEmail"), true, "needEmail");
+  if (!validEmail(email)) return say(t("badEmail"), true, "badEmail");
   const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href.split("#")[0] } });
-  say(error ? errMsg(error) : t("linkSent"), !!error);
+  say(error ? errMsg(error) : t("linkSent"), !!error, error ? errKey(error) : "linkSent");
+});
+$("signup").addEventListener("click", async () => {
+  const email = $("email").value.trim(), password = $("password").value;
+  if (!email) return say(t("needEmail"), true, "needEmail");
+  if (!validEmail(email)) return say(t("badEmail"), true, "badEmail");
+  if (!strongPw(password)) return say(t("needPassword"), true, "needPassword");
+  const { data, error } = await db.auth.signUp({ email, password,
+    options: { emailRedirectTo: location.href.split("#")[0] } });
+  $("password").value = "";
+  if (error) return say(errMsg(error), true, errKey(error));
+  // With email confirmation on, signUp returns no session until the link is pressed.
+  say(data && data.session ? t("signupDone") : t("signupSent"), false, data && data.session ? "signupDone" : "signupSent");
+});
+$("forgot").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  if (!email) return say(t("needEmail"), true, "needEmail");
+  if (!validEmail(email)) return say(t("badEmail"), true, "badEmail");
+  const { error } = await db.auth.resetPasswordForEmail(email,
+    { redirectTo: location.href.split("#")[0] });
+  say(error ? errMsg(error) : t("resetSent"), !!error, error ? errKey(error) : "resetSent");
 });
 $("signout").addEventListener("click", async () => { await db.auth.signOut(); say(""); });
 $("refresh").addEventListener("click", () => busy([$("refresh")], loadAll));
@@ -2780,6 +3418,34 @@ $("checkin-skip").addEventListener("click", async () => {
   $("chat-h").focus();
 });
 
+// Invite links (?invite=<code>): exchange the code for a one-time sign-in link only when the person chooses Continue.
+function closeInvite(focusSignIn) {
+  inviteOpen = false;
+  history.replaceState(null, "", location.pathname + location.hash);
+  renderView();
+  if (focusSignIn && !signedInUser) $("signin-h").focus();
+}
+$("invite-go").addEventListener("click", () => busy([$("invite-go")], async () => {
+  const msg = $("invite-msg");
+  msg.classList.add("hidden");
+  try {
+    const res = await fetch(SUPABASE_URL + "/functions/v1/kifaa-admin", { method: "POST",
+      headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "claim", code: INVITE_CODE }) });
+    let out = {};
+    try { out = await res.json(); } catch { /* empty body */ }
+    if (res.ok && out.link) {
+      history.replaceState(null, "", location.pathname);
+      location.assign(out.link);
+      return;
+    }
+    msg.textContent = t(out.error === "invite_invalid" ? "invArriveBad" : "invArriveError");
+    if (out.error === "invite_invalid") { $("invite-go").classList.add("hidden"); $("invite-signin").classList.remove("hidden"); }
+  } catch { msg.textContent = t("invArriveError"); }
+  msg.classList.remove("hidden");
+  (($("invite-signin").classList.contains("hidden")) ? $("invite-go") : $("invite-signin")).focus();
+}));
+$("invite-signin").addEventListener("click", () => closeInvite(true));
+
 // Password: invited people arrive through a one-time link and have no password yet.
 function goToPassword() {
   showView("settings");
@@ -2828,7 +3494,7 @@ async function checkAdmin() {
   if (view === "admin" && isAdmin) adminEnter();
 }
 function adminEnter() { loadParticipants(); loadMetrics(); loadJudgeAdmin(); }
-const fmtDay = (iso) => iso ? new Intl.DateTimeFormat(lang === "ar" ? "ar" : "en-GB", { day: "numeric", month: "short" }).format(new Date(iso)) : "";
+const fmtDay = (iso) => iso ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-arab" : "en-GB", { day: "numeric", month: "short" }).format(new Date(iso)) : "";
 
 function showLink(email, link, noteKey) {
   const box = $("inv-result");
@@ -3045,7 +3711,10 @@ function pilotSignedIn(session) {
   checkAdmin();
   loadCheckin();
   loadJudge();
-  if (ARRIVED_BY_INVITE && !localStorage.getItem("kifaa-welcome-done")) {
+  if (ARRIVED_BY_RECOVERY && !window.recoveryShown) {
+    window.recoveryShown = true;
+    goToPassword(); // the reset link signed them in; let them set the new password now
+  } else if (ARRIVED_BY_INVITE && !localStorage.getItem("kifaa-welcome-done")) {
     $("welcome").classList.remove("hidden");
     $("welcome-h").focus();
   }
@@ -3070,6 +3739,270 @@ function pilotRelabel() {
 }
 window.pilotReady = true;
 
+// ---------- Public demo (seeded simulation; no sign-in, no Supabase calls) ----------
+// State and rules live in demo-core.js and are covered by tests/demo.test.js.
+// Everything here is sample data on this page: approving records a demo
+// decision in the audit log and sends, books, pays and shares nothing.
+let demoState = null;
+let demoEditing = null, demoConfirming = null, demoMemEditing = null, demoMemConfirming = null, demoUndoTimer = null;
+
+function enterDemo() {
+  if (!demoState) demoState = KifaaDemo.seed();
+  renderDemo();
+}
+function demoScopeName(sc) { return t("scope")[sc] || sc; }
+function demoExpiryText(r) {
+  if (r.expiry === "once") return t("expOnce");
+  if (r.expiry === "7d") return t("exp7d") + (r.expiresAt ? " · " + t("demoExpiresOn")(fmtTime(r.expiresAt)) : "");
+  return t("expUntil");
+}
+function demoAfter(msgKey, cardId) {
+  const y = window.scrollY;
+  renderDemo();
+  say(t(msgKey), false, msgKey);
+  const card = cardId && document.querySelector('[data-demo-card="' + cardId + '"]');
+  if (card) {
+    const note = el("p", { class: "inline-status", role: "status", "aria-live": "polite",
+      text: t(msgKey) });
+    note.dataset.statusKey = msgKey;
+    card.append(note);
+    const head = card.querySelector("[tabindex]");
+    if (head) head.focus({ preventScroll: true });
+  }
+  window.scrollTo(0, y); // deciding never throws you back to the top
+}
+function demoFocusCard(cardId) {
+  const card = document.querySelector('[data-demo-card="' + cardId + '"]');
+  const head = card && card.querySelector("[tabindex]");
+  if (head) head.focus({ preventScroll: true });
+}
+function demoRequestCard(r) {
+  const hid = "demo-req-" + r.id;
+  const card = el("article", { class: "card", "aria-labelledby": hid, "data-demo-card": r.id },
+    el("h3", { id: hid, tabindex: "-1", text: r.title[lang] || r.title.en }),
+    el("p", { text: r.detail[lang] || r.detail.en, style: "margin:.2rem 0" }),
+    el("p", { class: "meta" },
+      el("span", { class: "tag " + r.risk.level, text: t("risk") + ": " + (t("lvl")[r.risk.level] || r.risk.level) }),
+      r.narrowed ? el("span", { class: "tag low", style: "margin-inline-start:.5rem", text: t("demoNarrowedTag") }) : "",
+      " · " + t("demoRecipient") + ": " + (t("recipient")[r.recipient] || r.recipient) +
+      " · " + t("demoExpiry") + ": " + demoExpiryText(r)),
+    el("p", { class: "meta", style: "margin-bottom:0", text: t("demoScope") + ":" }),
+    el("ul", { class: "scope-list" }, ...r.scopes.map((sc) => el("li", { text: demoScopeName(sc) }))),
+  );
+  if (r.status === "pending" && r.risk.flagged) {
+    card.append(el("div", { class: "flag-box", role: "note" },
+      el("p", {}, el("b", { text: t("demoFlagTitle") })),
+      el("p", { text: t("demoFlagText") })));
+  }
+  if (r.status !== "pending") {
+    card.append(el("p", { class: "meta", text: t("status") + ": " + t("st_" + r.status) +
+      (r.decidedAt ? " · " + fmtTime(r.decidedAt) : "") + " · " + t("demoDecided") }));
+    if (r.status === "approved") {
+      const revoke = el("button", { class: "danger", type: "button", text: t("revoke"), "aria-describedby": hid });
+      revoke.addEventListener("click", () => {
+        const out = KifaaDemo.revoke(demoState, r.id);
+        if (out.ok) demoAfter("demoRevoked", r.id);
+      });
+      card.append(el("div", { class: "row" }, revoke));
+    }
+    return card;
+  }
+  if (demoConfirming && demoConfirming.id === r.id) {
+    // Second step, like the real app: confirm the exact decision shown.
+    const c = demoConfirming;
+    const q = c.action === "deny" ? t("demoDenyQ")
+      : c.risk && c.risk.flagged ? t("demoConfirmRiskQ")
+      : c.action === "edit" && c.narrowed ? t("demoEditConfirmQ") : t("demoConfirmQ");
+    const yes = el("button", { class: c.action === "deny" ? "danger" : "primary", type: "button",
+      text: c.action === "deny" ? t("demoDenyYes") : t("confirmApprove") });
+    const no = el("button", { type: "button", text: t("cancel") });
+    const box = el("div", { class: "confirm-box", role: "group", "aria-label": q },
+      el("p", { text: q, style: "margin:0" }));
+    if (c.action === "edit") {
+      // The exact candidate scope being confirmed, not the original ask.
+      box.append(
+        el("p", { class: "meta", style: "margin-bottom:0", text: t("demoScope") + ":" }),
+        el("ul", { class: "scope-list" }, ...c.scopes.map((sc) => el("li", { text: demoScopeName(sc) }))),
+        el("p", { class: "meta", text: t("demoRecipient") + ": " + (t("recipient")[c.recipient] || c.recipient) +
+          " · " + t("demoExpiry") + ": " + demoExpiryText({ expiry: c.expiry }) }));
+    }
+    box.append(el("div", { class: "row" }, yes, no));
+    no.addEventListener("click", () => { demoConfirming = null; renderDemo(); demoFocusCard(r.id); });
+    box.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); no.click(); } });
+    yes.addEventListener("click", () => {
+      const out = c.action === "deny" ? KifaaDemo.decide(demoState, r.id, "deny")
+        : c.action === "edit" ? KifaaDemo.decide(demoState, r.id, "edit",
+            { scopes: c.scopes, expiry: c.expiry, recipient: c.recipient, confirmRisk: true })
+        : KifaaDemo.decide(demoState, r.id, "approve", { confirmRisk: r.risk.flagged });
+      demoConfirming = null;
+      if (out.ok) demoAfter(c.action === "deny" ? "demoDenied"
+        : c.action === "edit" && out.narrowed ? "demoNarrowedOk" : "demoApproved", r.id);
+      else renderDemo();
+    });
+    card.append(box);
+    setTimeout(() => yes.focus(), 0);
+    return card;
+  }
+  if (demoEditing === r.id) {
+    const form = el("form", { class: "confirm-box", "aria-label": t("demoEditTitle") });
+    form.append(el("h3", { text: t("demoEditTitle"), style: "margin-top:0" }));
+    const fs = el("fieldset", { class: "opts" }, el("legend", { text: t("demoScope") }));
+    for (const sc of r.scopes) {
+      const cb = el("input", { type: "checkbox", name: "demo-scope-" + r.id, value: sc });
+      cb.checked = true;
+      fs.append(el("label", { class: "check" }, cb, el("span", { text: demoScopeName(sc) })));
+    }
+    form.append(fs);
+    const fe = el("fieldset", { class: "opts" }, el("legend", { text: t("demoExpiry") }));
+    for (const [v, k] of [["once", "expOnce"], ["7d", "exp7d"], ["until-revoke", "expUntil"]]) {
+      const rb = el("input", { type: "radio", name: "demo-exp-" + r.id, value: v });
+      rb.checked = r.expiry === v;
+      fe.append(el("label", { class: "check" }, rb, el("span", { text: t(k) })));
+    }
+    form.append(fe);
+    if (r.recipient !== "you") {
+      const fr = el("fieldset", { class: "opts" }, el("legend", { text: t("demoRecipient") }));
+      for (const v of [r.recipient, "you"]) {
+        const rb = el("input", { type: "radio", name: "demo-recip-" + r.id, value: v });
+        rb.checked = v === r.recipient;
+        fr.append(el("label", { class: "check" }, rb, el("span", { text: t("recipient")[v] || v })));
+      }
+      form.append(fr);
+    }
+    const go = el("button", { class: "primary", type: "submit", text: t("demoApproveNarrowed") });
+    const no = el("button", { type: "button", text: t("cancel") });
+    no.addEventListener("click", () => { demoEditing = null; renderDemo(); demoFocusCard(r.id); });
+    form.append(el("div", { class: "row" }, go, no));
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const scopes = [...form.querySelectorAll('input[name="demo-scope-' + r.id + '"]:checked')].map((n) => n.value);
+      if (!scopes.length) {
+        say(t("demoEditEmpty"), true, "demoEditEmpty");
+        let note = form.querySelector(".inline-status");
+        if (!note) { note = el("p", { class: "inline-status error", role: "status", "aria-live": "polite" }); form.append(note); }
+        note.textContent = t("demoEditEmpty"); note.dataset.statusKey = "demoEditEmpty";
+        return;
+      }
+      const expiry = form.querySelector('input[name="demo-exp-' + r.id + '"]:checked').value;
+      const recipient = (form.querySelector('input[name="demo-recip-' + r.id + '"]:checked') || {}).value || r.recipient;
+      const plan = KifaaDemo.planEdit(demoState, r.id, { scopes, expiry, recipient });
+      if (!plan.ok) return renderDemo();
+      // Same two-step exact-scope confirmation as a plain Approve.
+      demoConfirming = { id: r.id, action: "edit", scopes: plan.candidate.scopes,
+        expiry: plan.candidate.expiry, recipient: plan.candidate.recipient,
+        narrowed: plan.narrowed, risk: plan.risk };
+      demoEditing = null;
+      renderDemo();
+    });
+    card.append(form);
+    setTimeout(() => { const f = form.querySelector("input"); if (f) f.focus(); }, 0);
+    return card;
+  }
+  const approve = el("button", { class: "primary", type: "button", text: t("approve"), "aria-describedby": hid });
+  const edit = el("button", { type: "button", text: t("demoEdit"), "aria-describedby": hid });
+  const deny = el("button", { class: "danger", type: "button", text: t("deny"), "aria-describedby": hid });
+  approve.addEventListener("click", () => { demoConfirming = { id: r.id, action: "approve" }; demoEditing = null; renderDemo(); });
+  edit.addEventListener("click", () => { demoEditing = r.id; demoConfirming = null; renderDemo(); });
+  deny.addEventListener("click", () => { demoConfirming = { id: r.id, action: "deny" }; demoEditing = null; renderDemo(); });
+  card.append(el("div", { class: "row" }, approve, edit, deny));
+  return card;
+}
+function demoMemoryCard(m) {
+  const mid = "demo-mem-" + m.id;
+  const shown = m.editedText || m.text[lang] || m.text.en;
+  const card = el("article", { class: "card", "aria-labelledby": mid, "data-demo-card": m.id },
+    el("p", { id: mid, tabindex: "-1", text: shown, style: "margin:0 0 4px" }),
+    el("p", { class: "meta", text: (t("cat")[m.category] || m.category) }));
+  if (m.status !== "pending") {
+    card.append(el("p", { class: "meta", text: t("demoDecided") }));
+    return card;
+  }
+  if (demoMemEditing === m.id) {
+    const input = el("input", { type: "text", value: shown, maxlength: "200", "aria-label": t("memEdit") });
+    const save = el("button", { class: "primary", type: "button", text: t("memSave") });
+    const no = el("button", { type: "button", text: t("cancel") });
+    no.addEventListener("click", () => { demoMemEditing = null; renderDemo(); });
+    save.addEventListener("click", () => {
+      if (!input.value.trim()) {
+        say(t("demoMemEmpty"), true, "demoMemEmpty");
+        let note = card.querySelector(".inline-status");
+        if (!note) { note = el("p", { class: "inline-status error", role: "status", "aria-live": "polite" }); card.append(note); }
+        note.textContent = t("demoMemEmpty"); note.dataset.statusKey = "demoMemEmpty";
+        return;
+      }
+      const out = KifaaDemo.reviewMemory(demoState, m.id, "edit", { text: input.value });
+      demoMemEditing = null;
+      if (out.ok) demoAfter("demoMemEdited", m.id); else renderDemo();
+    });
+    card.append(input, el("div", { class: "row" }, save, no));
+    setTimeout(() => input.focus(), 0);
+    return card;
+  }
+  if (demoMemConfirming === m.id) {
+    const q = t("demoMemDeleteQ")(KifaaDemo.memoryDeleteLabel(m, lang));
+    const yes = el("button", { class: "danger", type: "button", text: t("demoMemDeleteYes") });
+    const no = el("button", { type: "button", text: t("cancel") });
+    const box = el("div", { class: "confirm-box", role: "group", "aria-label": q },
+      el("p", { text: q, style: "margin:0" }), el("div", { class: "row" }, yes, no));
+    no.addEventListener("click", () => { demoMemConfirming = null; renderDemo(); demoFocusCard(m.id); });
+    box.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.preventDefault(); no.click(); } });
+    yes.addEventListener("click", () => {
+      demoMemConfirming = null;
+      if (KifaaDemo.reviewMemory(demoState, m.id, "delete").ok) demoAfter("demoMemDeleted", m.id);
+      else renderDemo();
+    });
+    card.append(box);
+    setTimeout(() => yes.focus(), 0);
+    return card;
+  }
+  const keep = el("button", { class: "primary", type: "button", text: t("memKeep"), "aria-describedby": mid });
+  const edit = el("button", { type: "button", text: t("memEdit"), "aria-describedby": mid });
+  const delLabel = KifaaDemo.memoryDeleteLabel(m, lang);
+  const del = el("button", { class: "danger", type: "button", text: delLabel, "aria-label": delLabel });
+  keep.addEventListener("click", () => { if (KifaaDemo.reviewMemory(demoState, m.id, "keep").ok) demoAfter("demoMemKept", m.id); });
+  edit.addEventListener("click", () => { demoMemEditing = m.id; demoMemConfirming = null; renderDemo(); });
+  del.addEventListener("click", () => { demoMemConfirming = m.id; demoMemEditing = null; renderDemo(); });
+  card.append(el("div", { class: "row" }, keep, edit, del));
+  return card;
+}
+function renderDemo() {
+  if (!demoState) return;
+  $("demo-requests").replaceChildren(...demoState.requests.map(demoRequestCard));
+  $("demo-memories").replaceChildren(...demoState.memories.map(demoMemoryCard));
+  const titleOf = (id) => {
+    const r = demoState.requests.find((x) => x.id === id);
+    if (r) return r.title[lang] || r.title.en;
+    const m = demoState.memories.find((x) => x.id === id);
+    return m ? (m.editedText || m.text[lang] || m.text.en) : "";
+  };
+  $("demo-audit").replaceChildren(...demoState.audit.slice().reverse().map((a) =>
+    el("li", {},
+      el("time", { datetime: a.at, text: fmtTime(a.at) }),
+      el("span", { text: (t("auditType")[a.type] || a.type) + (a.id ? " — " + titleOf(a.id) : "") }))));
+  const last = demoState.lastDecision;
+  const undoable = last && Date.now() - new Date(last.at).getTime() <= KifaaDemo.UNDO_WINDOW_MS;
+  $("demo-undo").classList.toggle("hidden", !undoable);
+  clearTimeout(demoUndoTimer);
+  if (undoable) demoUndoTimer = setTimeout(renderDemo,
+    KifaaDemo.UNDO_WINDOW_MS - (Date.now() - new Date(last.at).getTime()) + 50);
+}
+$("demo-cta").addEventListener("click", () => showView("demo"));
+$("demo-cta-2").addEventListener("click", () => showView("demo"));
+$("demo-back").addEventListener("click", () => showView("home"));
+$("demo-reset").addEventListener("click", () => {
+  demoState = KifaaDemo.reset();
+  demoEditing = demoConfirming = demoMemEditing = demoMemConfirming = null;
+  demoAfter("demoResetDone");
+});
+$("demo-undo-btn").addEventListener("click", () => {
+  const out = KifaaDemo.undo(demoState);
+  if (out.ok) demoAfter(out.kind === "memory" ? "demoUndoneMem" : "demoUndone", out.id);
+  else renderDemo();
+});
+window.demoReady = true;
+if (view === "demo") enterDemo();
+
+
 initVoice();
 applyLang();
 db.auth.onAuthStateChange((_event, session) => { setTimeout(() => showFor(session), 0); });
@@ -3081,8 +4014,8 @@ db.auth.onAuthStateChange((_event, session) => { setTimeout(() => showFor(sessio
 const GAZE_DEFAULT = { mode: "off", dwell: 1000, scan: 1500, speak: false };
 let gaze = { ...GAZE_DEFAULT };
 try { gaze = { ...gaze, ...JSON.parse(localStorage.getItem("kifaa-gaze") || "{}") }; } catch { /* ignore */ }
-if (!["off", "dwell", "switch"].includes(gaze.mode)) gaze.mode = "off";
-const gz = { paused: false };
+if (!["off", "dwell", "camera", "switch"].includes(gaze.mode)) gaze.mode = "off";
+const gz = { paused: false, calibrating: false };
 const TARGETS = "button, a[href], summary, label.check, textarea";
 const isSlow = (n) => n.matches(".danger, .confirm-box button.primary"); // approvals and deletions need a longer dwell
 
@@ -3099,6 +4032,7 @@ function usable(n) {
 function gazeTarget(node) {
   const n = node && node.closest ? node.closest(TARGETS) : null;
   if (!n || !usable(n)) return null;
+  if (gz.calibrating) return null;                    // looking at calibration dots chooses nothing
   if (gz.paused && n.id !== "gaze-pause") return null;
   return n;
 }
@@ -3116,9 +4050,8 @@ function dwellReset() {
   dw.el = null; dw.lost = 0;
   $("dwell-ring").hidden = true;
 }
-document.addEventListener("pointermove", (ev) => {
-  if (gaze.mode !== "dwell" || ev.pointerType === "touch") return;
-  dw.x = ev.clientX; dw.y = ev.clientY;
+function dwellMove(x, y) {
+  dw.x = x; dw.y = y;
   // After a choice, the pointer must move away a little before anything can be chosen again,
   // so a button that appears under a resting pointer (like a confirmation) is never chosen by accident.
   if (!dw.armed && Math.hypot(dw.x - dw.ax, dw.y - dw.ay) > 24) dw.armed = true;
@@ -3135,10 +4068,14 @@ document.addEventListener("pointermove", (ev) => {
     n.classList.add("dwelling");
     if (!dw.raf) dw.raf = requestAnimationFrame(dwellTick);
   }
+}
+document.addEventListener("pointermove", (ev) => {
+  if (gaze.mode !== "dwell" || ev.pointerType === "touch") return;
+  dwellMove(ev.clientX, ev.clientY);
 }, { passive: true });
 function dwellTick(now) {
   dw.raf = 0;
-  if (gaze.mode !== "dwell" || !dw.el || !dw.el.isConnected || !usable(dw.el)) { dwellReset(); return; }
+  if ((gaze.mode !== "dwell" && gaze.mode !== "camera") || !dw.el || !dw.el.isConnected || !usable(dw.el)) { dwellReset(); return; }
   const p = Math.min(1, Math.max(0, (now - dw.start) / dw.need));
   const ring = $("dwell-ring");
   ring.hidden = false;
@@ -3389,11 +4326,210 @@ function closeKbd() {
 }
 $("kbd-btn").addEventListener("click", () => (kb.open ? closeKbd() : openKbd()));
 
+
+// --- camera eye tracking (on-device only) ---
+// The camera opens ONLY from a user tap: choosing the Camera mode, the Turn on camera
+// button, or the landing Try button. A saved camera mode never auto-opens it on load;
+// it shows "Tap to turn on camera" instead. Video is processed in this browser tab by
+// MediaPipe Face Landmarker (iris landmarks); frames are never uploaded or recorded.
+const cam = { stream: null, landmarker: null, loading: null, raf: 0, lastTs: 0, lastDetect: 0,
+              statusKey: "camStatusOff", feature: null, smooth: null, lostSince: 0, cal: null, calibrating: null };
+try { cam.cal = JSON.parse(localStorage.getItem("kifaa-gaze-cal") || "null"); } catch { /* ignore */ }
+function camStatus(key) {
+  cam.statusKey = key;
+  $("cam-status").textContent = t(key);
+  const running = !!cam.stream;
+  $("cam-start").classList.toggle("hidden", running);
+  $("cam-start").textContent = t(gaze.mode === "camera" && !running && cam.everStarted ? "camResume" : "camStart");
+  $("cam-stop").classList.toggle("hidden", !running);
+  $("cam-calibrate").classList.toggle("hidden", !running);
+}
+async function loadFaceLandmarker() {
+  if (cam.landmarker) return cam.landmarker;
+  if (!cam.loading) cam.loading = (async () => {
+    const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
+    const fileset = await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const opts = (delegate) => ({ baseOptions: { delegate,
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" },
+      runningMode: "VIDEO", numFaces: 1 });
+    try { return await vision.FaceLandmarker.createFromOptions(fileset, opts("GPU")); }
+    catch { return await vision.FaceLandmarker.createFromOptions(fileset, opts("CPU")); }
+  })();
+  try { cam.landmarker = await cam.loading; } catch (e) { cam.loading = null; throw e; }
+  return cam.landmarker;
+}
+async function startCamera() {           // call ONLY from a user-gesture handler
+  if (cam.stream) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camStatus("camStatusUnsupported"); return; }
+  camStatus("camStatusStarting");
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+  } catch (e) {
+    camStatus(e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "camStatusDenied"
+      : e && (e.name === "NotFoundError" || e.name === "OverconstrainedError") ? "camStatusNoCamera" : "camStatusDenied");
+    return;
+  }
+  if (gaze.mode !== "camera") { stream.getTracks().forEach((tr) => tr.stop()); return; } // mode changed while asking
+  cam.stream = stream; cam.everStarted = true;
+  const video = $("cam-video");
+  video.srcObject = stream;
+  try { await video.play(); } catch { /* autoplay of a muted preview is allowed; tracking retries each frame */ }
+  camStatus("camStatusLoading");
+  try { await loadFaceLandmarker(); }
+  catch { stopCamera(); camStatus("camStatusLoadFail"); return; }
+  if (!cam.stream) return;               // stopped while the model loaded
+  camStatus("camStatusLooking");
+  cam.lastTs = 0; cam.smooth = null; cam.lostSince = 0;
+  if (!cam.raf) cam.raf = requestAnimationFrame(camLoop);
+}
+function stopCamera() {
+  if (cam.stream) cam.stream.getTracks().forEach((tr) => tr.stop());
+  cam.stream = null;
+  cancelAnimationFrame(cam.raf); cam.raf = 0;
+  $("cam-video").srcObject = null;
+  $("gaze-dot").hidden = true;
+  cam.feature = null; cam.smooth = null;
+  endCalibration(false);
+  dwellReset();
+  camStatus("camStatusOff");
+}
+// Iris position inside each eye -> a feature point. Camera faces the user, so looking
+// to the user's left moves the iris to the image right: x is inverted for the screen.
+function gazeFeature(lm) {
+  const eye = (iris, a, b, top, bot) => {
+    const x0 = Math.min(lm[a].x, lm[b].x), x1 = Math.max(lm[a].x, lm[b].x);
+    const y0 = Math.min(lm[top].y, lm[bot].y), y1 = Math.max(lm[top].y, lm[bot].y);
+    if (x1 - x0 < 0.01 || y1 - y0 < 0.005) return null;
+    return { x: (lm[iris].x - x0) / (x1 - x0), y: (lm[iris].y - y0) / (y1 - y0) };
+  };
+  const l = eye(468, 33, 133, 159, 145), r = eye(473, 362, 263, 386, 374);
+  if (!l || !r) return null;
+  return { x: 1 - (l.x + r.x) / 2, y: (l.y + r.y) / 2 };
+}
+function featureToScreen(f) {
+  let nx, ny;
+  if (cam.cal) { nx = cam.cal.a * f.x + cam.cal.b * f.y + cam.cal.c; ny = cam.cal.d * f.x + cam.cal.e * f.y + cam.cal.f; }
+  else { nx = (f.x - 0.5) * 3.2 + 0.5; ny = (f.y - 0.5) * 3.6 + 0.5; }
+  return { x: Math.min(innerWidth - 4, Math.max(4, nx * innerWidth)),
+           y: Math.min(innerHeight - 4, Math.max(4, ny * innerHeight)) };
+}
+function camLoop(now) {
+  cam.raf = 0;
+  if (!cam.stream || gaze.mode !== "camera") return;
+  cam.raf = requestAnimationFrame(camLoop);
+  const video = $("cam-video");
+  if (video.readyState < 2 || now - cam.lastDetect < 33) return;   // ~30 fps is plenty for dwell
+  cam.lastDetect = now;
+  let result;
+  try { result = cam.landmarker.detectForVideo(video, now); } catch { return; }
+  const lm = result && result.faceLandmarks && result.faceLandmarks[0];
+  const f = lm && lm.length > 477 ? gazeFeature(lm) : null;
+  if (!f) {
+    if (!cam.lostSince) cam.lostSince = now;
+    if (now - cam.lostSince > 700) { camStatus("camStatusLost"); $("gaze-dot").hidden = true; dwellReset(); }
+    return;
+  }
+  cam.lostSince = 0; cam.feature = f;
+  if (cam.statusKey !== "camStatusTracking") camStatus("camStatusTracking");
+  if (cam.calibrating) { calSample(f, now); return; }
+  const pt = featureToScreen(f);
+  cam.smooth = cam.smooth ? { x: cam.smooth.x + (pt.x - cam.smooth.x) * 0.35, y: cam.smooth.y + (pt.y - cam.smooth.y) * 0.35 } : pt;
+  const dot = $("gaze-dot");
+  dot.hidden = false; dot.style.left = cam.smooth.x + "px"; dot.style.top = cam.smooth.y + "px";
+  if (!dw.armed && Math.hypot(cam.smooth.x - dw.ax, cam.smooth.y - dw.ay) > 24) dw.armed = true;
+  dwellMove(cam.smooth.x, cam.smooth.y);   // same dwell times; longer on Approve/Deny via isSlow
+}
+// --- 5-point calibration: look at each dot; features are averaged, then an affine
+// feature->screen mapping is fitted by least squares and kept on this device only.
+const CAL_POINTS = [[0.5, 0.5], [0.08, 0.12], [0.92, 0.12], [0.08, 0.88], [0.92, 0.88]];
+function startCalibration() {
+  if (!cam.stream) return;
+  gz.calibrating = true; dwellReset(); $("gaze-dot").hidden = true;
+  cam.calibrating = { i: 0, samples: [], pairs: [], since: performance.now() };
+  $("cal-overlay").classList.remove("hidden");
+  calShow();
+}
+function calShow() {
+  const c = cam.calibrating; if (!c) return;
+  const [x, y] = CAL_POINTS[c.i];
+  const dot = $("cal-dot");
+  dot.style.left = x * 100 + "%"; dot.style.top = y * 100 + "%";
+  $("cal-text").textContent = t("camCalLook") + " (" + (c.i + 1) + "/5)";
+  c.samples = []; c.since = performance.now();
+}
+function calSample(f, now) {
+  const c = cam.calibrating; if (!c) return;
+  if (now - c.since < 700) return;                    // settle on the dot first
+  c.samples.push(f);
+  if (now - c.since < 1700 || c.samples.length < 8) return;
+  const avg = c.samples.reduce((a, s2) => ({ x: a.x + s2.x / c.samples.length, y: a.y + s2.y / c.samples.length }), { x: 0, y: 0 });
+  c.pairs.push({ f: avg, s: { x: CAL_POINTS[c.i][0], y: CAL_POINTS[c.i][1] } });
+  c.i += 1;
+  if (c.i < CAL_POINTS.length) { calShow(); return; }
+  const cal = fitAffine(c.pairs);
+  endCalibration(false);
+  if (cal) {
+    cam.cal = cal;
+    try { localStorage.setItem("kifaa-gaze-cal", JSON.stringify(cal)); } catch { /* ignore */ }
+    cam.smooth = null; camStatus("camCalDone"); gazeSay(t("camCalDone"));
+  }
+}
+function fitAffine(pairs) {
+  // Least squares for [a b c] and [d e f]: screen = M . [fx, fy, 1]
+  const solve = (vals) => {
+    const A = [[0,0,0],[0,0,0],[0,0,0]], v = [0,0,0];
+    for (const { f, s: sc } of pairs) {
+      const row = [f.x, f.y, 1], target = vals(sc);
+      for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) A[i][j] += row[i] * row[j]; v[i] += row[i] * target; }
+    }
+    for (let i = 0; i < 3; i++) {                     // Gaussian elimination with pivoting
+      let piv = i; for (let r2 = i + 1; r2 < 3; r2++) if (Math.abs(A[r2][i]) > Math.abs(A[piv][i])) piv = r2;
+      if (Math.abs(A[piv][i]) < 1e-9) return null;
+      [A[i], A[piv]] = [A[piv], A[i]]; [v[i], v[piv]] = [v[piv], v[i]];
+      for (let r2 = i + 1; r2 < 3; r2++) { const k = A[r2][i] / A[i][i];
+        for (let j = i; j < 3; j++) A[r2][j] -= k * A[i][j]; v[r2] -= k * v[i]; }
+    }
+    const x = [0,0,0];
+    for (let i = 2; i >= 0; i--) { let sum = v[i]; for (let j = i + 1; j < 3; j++) sum -= A[i][j] * x[j]; x[i] = sum / A[i][i]; }
+    return x;
+  };
+  const xs = solve((sc) => sc.x), ys = solve((sc) => sc.y);
+  if (!xs || !ys || ![...xs, ...ys].every(Number.isFinite)) return null;
+  return { a: xs[0], b: xs[1], c: xs[2], d: ys[0], e: ys[1], f: ys[2] };
+}
+function endCalibration(skipped) {
+  if (!cam.calibrating && !gz.calibrating) return;
+  cam.calibrating = null; gz.calibrating = false;
+  $("cal-overlay").classList.add("hidden");
+  if (skipped) { cam.cal = null; try { localStorage.removeItem("kifaa-gaze-cal"); } catch { /* ignore */ }
+    cam.smooth = null; camStatus("camCalSkipped"); gazeSay(t("camCalSkipped")); }
+}
+$("cam-start").addEventListener("click", startCamera);
+$("cam-stop").addEventListener("click", stopCamera);
+$("cam-calibrate").addEventListener("click", startCalibration);
+$("cal-skip").addEventListener("click", () => endCalibration(true));
+$("cal-cancel").addEventListener("click", () => endCalibration(false));
+$("cam-hide-preview").addEventListener("change", (e) => {
+  gaze.hidePreview = e.target.checked;
+  $("cam-video").classList.toggle("cam-preview-hidden", !!gaze.hidePreview);
+  localStorage.setItem("kifaa-gaze", JSON.stringify(gaze));
+});
+$("gaze-try-btn").addEventListener("click", () => {
+  showView("settings");
+  $("gaze-settings").scrollIntoView({ block: "start" });
+  const radio = document.querySelector('input[name="gmode"][value="camera"]');
+  if (gaze.mode !== "camera") { radio.checked = true; radio.dispatchEvent(new Event("change", { bubbles: true })); }
+  else if (!cam.stream) startCamera();
+});
+window.addEventListener("pagehide", () => { if (cam.stream) cam.stream.getTracks().forEach((tr) => tr.stop()); });
+
 // --- settings
 function gazeRelabel() {
   document.querySelectorAll("[data-sec]").forEach((s) => { s.textContent = t("secs")(lang === "ar" ? s.dataset.sec.replace(".", "٫") : s.dataset.sec); });
   $("gaze-pause").textContent = t(gz.paused ? "gazeResume" : "gazePause");
   $("gaze-pause").setAttribute("aria-pressed", String(gz.paused));
+  camStatus(cam.statusKey);
   if ($("kbd-btn")) $("kbd-btn").textContent = t(kb.open ? "kbdHide" : "kbdBtn");
   if (kb.open) renderKbd();
 }
@@ -3404,18 +4540,27 @@ function applyGaze() {
   document.querySelectorAll('input[name="gdwell"]').forEach((r) => { r.checked = Number(r.value) === gaze.dwell; });
   document.querySelectorAll('input[name="gscan"]').forEach((r) => { r.checked = Number(r.value) === gaze.scan; });
   $("gaze-speak").checked = !!gaze.speak; $("gaze-speak").disabled = !tts.ok;
-  $("gdwell-opts").classList.toggle("hidden", gaze.mode !== "dwell");
+  $("gdwell-opts").classList.toggle("hidden", gaze.mode !== "dwell" && gaze.mode !== "camera");
+  $("cam-box").classList.toggle("hidden", gaze.mode !== "camera");
+  $("cam-hide-preview").checked = !!gaze.hidePreview;
+  $("cam-video").classList.toggle("cam-preview-hidden", !!gaze.hidePreview);
+  if (gaze.mode !== "camera" && cam.stream) stopCamera();   // leaving camera mode stops the camera
+  if (gaze.mode === "camera" && !cam.stream) camStatus(cam.statusKey === "camStatusTracking" ? "camStatusOff" : cam.statusKey);
   $("gscan-opts").classList.toggle("hidden", gaze.mode !== "switch");
   $("gspeak-row").classList.toggle("hidden", gaze.mode !== "switch");
   $("kbd-btn").classList.toggle("hidden", !on);
   if (!on && kb.open) closeKbd();
-  $("gaze-float").classList.toggle("hidden", gaze.mode !== "dwell");
-  if (gaze.mode !== "dwell") { gz.paused = false; dwellReset(); }
+  $("gaze-float").classList.toggle("hidden", gaze.mode !== "dwell" && gaze.mode !== "camera");
+  if (gaze.mode !== "dwell" && gaze.mode !== "camera") { gz.paused = false; dwellReset(); }
   if (gaze.mode === "switch") { if (!sc.on) scanStart(); } else scanStop();
   gazeRelabel();
 }
 function saveGaze() { localStorage.setItem("kifaa-gaze", JSON.stringify(gaze)); applyGaze(); }
-document.querySelectorAll('input[name="gmode"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) { gaze.mode = r.value; saveGaze(); } }));
+document.querySelectorAll('input[name="gmode"]').forEach((r) => r.addEventListener("change", () => {
+  if (!r.checked) return;
+  gaze.mode = r.value; saveGaze();
+  if (gaze.mode === "camera") startCamera();        // this tap is the permission gesture
+}));
 document.querySelectorAll('input[name="gdwell"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) { gaze.dwell = Number(r.value); saveGaze(); } }));
 document.querySelectorAll('input[name="gscan"]').forEach((r) => r.addEventListener("change", () => { if (r.checked) { gaze.scan = Number(r.value); saveGaze(); } }));
 $("gaze-speak").addEventListener("change", (e) => { gaze.speak = e.target.checked; saveGaze(); });

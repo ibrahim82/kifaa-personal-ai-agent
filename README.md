@@ -39,7 +39,7 @@ changes to the user's own Google Calendar; every tool call is audited without st
 | `supabase/functions/` | Edge functions: `kifaa-mcp` (agent tools), `kifaa-chat`, `kifaa-calendar` (Google OAuth), `kifaa-watcher`, `kifaa-brief`, `kifaa-compare`, `kifaa-admin`. |
 | `supabase/tests/` | SQL test scripts; each rolls itself back. Deno tests sit next to the functions (`*_test.ts`). |
 | `web/` | The approval and chat page (single HTML file) and privacy policy. Deployed from the separate public repo `ibrahim82/kifaa-approvals`. |
-| `docs/` | Gateway design notes and the demo video script. |
+| `docs/` | Gateway design notes, the demo video script, and the pilot invite message and tester guide. |
 | `legacy/` | The first single-user trust gateway, kept for reference. |
 
 ## Notes

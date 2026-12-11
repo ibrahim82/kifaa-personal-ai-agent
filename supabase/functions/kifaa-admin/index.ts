@@ -1,13 +1,15 @@
 // KIFAA admin (KIFAA multi-user project): pilot invites for the owner.
 //
 // The page sends the signed-in user's Supabase session JWT; this function checks it with auth.getUser
-// and refuses anyone who isn't in kifaa_admins. It never sends email: it returns a one-time sign-in
-// link that the admin passes on privately. The link (Supabase default: valid about 1 hour) opens the
-// approval page already signed in, where the new user can set a password.
+// and refuses anyone who isn't in kifaa_admins. It never sends email: it returns an invite link that the
+// admin passes on privately. The link is the approval page with a random code (?invite=...), valid 7 days
+// and usable once. Fetching the page (for example a chat app's link preview) does nothing; the person taps
+// Continue, the page sends "claim", and only then is a fresh Supabase sign-in link made and opened.
 //
 // Actions (POST JSON):
-//   invite {email}   create the account if needed, add it to the pilot (3 chats a day), return a link
-//   link {user_id}   a fresh sign-in link for a pilot participant or the judge account
+//   invite {email}   create the account if needed, add it to the pilot (3 chats a day), return an invite link
+//   link {user_id}   a new invite link for a pilot participant or the judge account (cancels older unused ones)
+//   claim {code}     no sign-in needed: exchange a valid code for a one-time Supabase sign-in link
 // JWT verification is off at the gateway; the token is checked here.
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -19,6 +21,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const PAGE_URL = "https://ibrahim82.github.io/kifaa-approvals/";
 const ALLOWED_ORIGINS = new Set(["https://ibrahim82.github.io", "http://localhost:8765", "http://127.0.0.1:8765"]);
 const EMAIL = /^[^\s@<>()",;:]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
+const CODE = /^[0-9a-f]{32}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function cors(req: Request): Record<string, string> {
@@ -54,6 +57,26 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, 405, { error: "method_not_allowed" });
   if (Number(req.headers.get("content-length") ?? "0") > 4096) return json(req, 413, { error: "too_large" });
+  let b: any;
+  try { b = JSON.parse((await req.text()).slice(0, 4096)); } catch { return json(req, 400, { error: "bad_request" }); }
+
+  // Invited person, not signed in yet: the code is the only credential.
+  if (b?.action === "claim") {
+    const code = typeof b.code === "string" ? b.code.trim().toLowerCase() : "";
+    if (!CODE.test(code)) return json(req, 404, { error: "invite_invalid" });
+    try {
+      const { data: user, error } = await db.rpc("kifaa_invite_code_claim", { p_code: code });
+      if (error) throw new Error("claim_failed");
+      if (!user) return json(req, 404, { error: "invite_invalid" });
+      const { data: u, error: uErr } = await db.auth.admin.getUserById(user as string);
+      if (uErr || !u?.user?.email) throw new Error("claim_failed");
+      const r = await signInLink(u.user.email, true);
+      return json(req, 200, { link: r.link });
+    } catch (e) {
+      console.error("kifaa-admin", "claim", e instanceof Error ? e.message : "error");
+      return json(req, 502, { error: "server_error" });
+    }
+  }
 
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!jwt) return json(req, 401, { error: "not_signed_in" });
@@ -64,8 +87,11 @@ Deno.serve(async (req) => {
   if (adminErr) return json(req, 500, { error: "server_error" });
   if (isAdmin !== true) return json(req, 403, { error: "not_admin" });
 
-  let b: any;
-  try { b = await req.json(); } catch { return json(req, 400, { error: "bad_request" }); }
+  const inviteLink = async (user: string) => {
+    const { data: code, error } = await db.rpc("kifaa_invite_code_create", { p_admin: admin, p_user: user });
+    if (error || typeof code !== "string") throw new Error("link_failed");
+    return `${PAGE_URL}?invite=${code}`;
+  };
 
   try {
     if (b?.action === "invite") {
@@ -74,17 +100,15 @@ Deno.serve(async (req) => {
       const r = await signInLink(email, true);
       const { data: added, error } = await db.rpc("kifaa_pilot_add", { p_admin: admin, p_user: r.user });
       if (error) throw new Error("add_failed");
-      return json(req, 200, { link: r.link, new_account: r.created, again: !!added?.again, expires_minutes: 60 });
+      // The account now exists; its Supabase link is not handed out. The invite code is.
+      return json(req, 200, { link: await inviteLink(r.user), new_account: r.created, again: !!added?.again, expires_days: 7 });
     }
     if (b?.action === "link") {
       if (typeof b.user_id !== "string" || !UUID.test(b.user_id)) return json(req, 400, { error: "bad_user" });
       const { data: part } = await db.rpc("kifaa_pilot_is_participant", { p_user: b.user_id });
       const { data: demo } = await db.rpc("kifaa_is_demo", { p_user: b.user_id });
       if (part !== true && demo !== true) return json(req, 404, { error: "not_participant" });
-      const { data: u, error } = await db.auth.admin.getUserById(b.user_id);
-      if (error || !u?.user?.email) return json(req, 404, { error: "not_found" });
-      const r = await signInLink(u.user.email, false);
-      return json(req, 200, { link: r.link, expires_minutes: 60 });
+      return json(req, 200, { link: await inviteLink(b.user_id), expires_days: 7 });
     }
     return json(req, 400, { error: "unknown_action" });
   } catch (e) {
