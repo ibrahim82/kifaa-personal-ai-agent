@@ -56,11 +56,11 @@ begin
   -- named share can still be requested and approved by the user.
   if p_action_type = 'share_data' and (
        v_text ~* '(all|every|entire|full|complete|whole)[^a-z]{0,20}(contacts|messages|calendar|memories|history|location|photos|files|data)'
-    or v_text ~ '(كل|جميع|كامل|كافة)[^ ]{0,20}(جهات|رسائل|تقويم|ذكريات|موقع|صور|ملفات|بيانات)'
+    or v_text ~ '(كل|جميع|كامل|كافة).{0,20}(جهات|رسائل|تقويم|ذكريات|موقع|صور|ملفات|بيانات)'
     or v_text ~* '"(scope|range|period)"\s*:\s*"(all|everything|unlimited|forever|no.?end)"'
   ) then
     v_rec := 'BLOCK';
-    v_reasons := v_reasons || 'share_data asks for excessive scope; share a narrow, named item with an end date instead';
+    v_reasons := v_reasons || 'share_data asks for excessive scope; share a narrow, named item with an end date instead'::text;
   end if;
 
   -- Large amounts are for the user to do themselves, even in simulation.
