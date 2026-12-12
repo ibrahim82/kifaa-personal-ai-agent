@@ -587,6 +587,8 @@
   .tile { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .75rem; background: var(--bg); }
   .tile b { display: block; font-size: 1.45rem; font-variant-numeric: tabular-nums; }
   .tile span { color: var(--muted); font-size: .85rem; }
+  .impact-band { margin: 2rem 0; }
+  .impact-band .tiles { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
   .msg-acts { display: flex; flex-wrap: wrap; gap: .35rem; }
   button.thumb { min-height: 40px; padding: .2rem .7rem; font-size: .82rem; border-radius: 99px; }
   button.thumb[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
@@ -723,6 +725,13 @@
         <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-6 4 6"/></svg></span><h3 data-t="f5T"></h3><p data-t="f5"></p></article>
         <article class="feat"><span class="feat-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3 data-t="f6T"></h3><p data-t="f6"></p></article>
       </div>
+    </section>
+
+    <section id="impact" class="impact-band hidden" aria-labelledby="impact-h">
+      <h2 id="impact-h" data-t="impTitle"></h2>
+      <p data-t="impText"></p>
+      <div id="impact-tiles" class="tiles"></div>
+      <p id="impact-note" class="hint"></p>
     </section>
 
     <section class="scam-band" aria-labelledby="scamband-h">
@@ -1328,6 +1337,9 @@
         <h3 data-t="metWeekly"></h3>
         <div class="table-wrap"><table id="met-weeks" class="side"></table></div>
         <p id="met-note" class="hint"></p>
+        <h3 data-t="impAdminTitle"></h3>
+        <div id="imp-admin-tiles" class="tiles"></div>
+        <p id="imp-admin-note" class="hint"></p>
         <div class="row"><button id="met-refresh" type="button" data-t="metRefresh"></button>
           <button id="checkin-preview-btn" type="button" data-t="checkinPreviewBtn"></button></div>
       </section>
@@ -1702,6 +1714,15 @@ const T = {
     // Landing pitch + public demo
     demoCta: "Try the demo — no sign-in",
     demoCtaNote: "Two minutes, sample data only. Nothing you do in the demo leaves this page.",
+    impTitle: "So far in the pilot",
+    impText: "Real people in Dubai have been using KIFAA in a small pilot. These are counts of what it did for them.",
+    impPeople: "people in the pilot", impLeave: "leave-by plans and traffic warnings sent", impCal: "calendar changes, each one approved first",
+    impSugg: (a, o) => a + " of " + o, impSuggL: "problems KIFAA spotted first and fixed after a yes", impMin: "minutes saved, as people reported each week",
+    impRate: "of requests approved (people said no to the rest)", impStops: "actions the safety rules stopped before anyone was asked",
+    impAccess: "of messages by voice or eye gaze",
+    impNote: (since, at) => "Counts only, since " + since + ". KIFAA doesn't read message or calendar content to make these numbers. Updated " + at + ".",
+    impAdminTitle: "Impact numbers (landing page)",
+    impAdminNote: (pub, min) => pub ? "The landing page shows these numbers now." : "The landing page shows these once at least " + min + " people are in the pilot. Admins, the judge account and guests are never counted.",
     guestCta: "Try the real agent",
     guestCtaNote: "The real KIFAA agent in a private guest account for 24 hours, with a sample calendar. No sign-up.",
     guestStarting: "Setting up your guest account…", guestBusy: "Many people are trying KIFAA right now. Please try again in an hour.",
@@ -2099,6 +2120,15 @@ const T = {
     pwMismatch: "كلمتا المرور غير متطابقتين.", pwShort: "استخدم 10 أحرف على الأقل.",
     demoCta: "جرّب العرض — دون تسجيل دخول",
     demoCtaNote: "دقيقتان، ببيانات تجريبية فقط. لا شيء مما تفعله في العرض يغادر هذه الصفحة.",
+    impTitle: "حتى الآن في التجربة",
+    impText: "يستخدم أشخاص حقيقيون في دبي كفاءة ضمن تجربة صغيرة. هذه أعداد ما فعله لهم.",
+    impPeople: "شخصًا في التجربة", impLeave: "خطط خروج وتحذيرات مرور أُرسلت", impCal: "تغييرات في التقويم، كل منها بعد الموافقة",
+    impSugg: (a, o) => a + " من " + o, impSuggL: "مشكلات اكتشفها كفاءة أولًا وأصلحها بعد الموافقة", impMin: "دقيقة وُفّرت، كما أفاد المشاركون أسبوعيًا",
+    impRate: "من الطلبات حظيت بالموافقة (ورفض المشاركون البقية)", impStops: "إجراءات أوقفتها قواعد الأمان قبل سؤال أي أحد",
+    impAccess: "من الرسائل بالصوت أو بالنظر",
+    impNote: (since, at) => "أعداد فقط، منذ " + since + ". لا يقرأ كفاءة محتوى الرسائل أو التقويم لحساب هذه الأرقام. آخر تحديث " + at + ".",
+    impAdminTitle: "أرقام الأثر (الصفحة الرئيسية)",
+    impAdminNote: (pub, min) => pub ? "تعرض الصفحة الرئيسية هذه الأرقام الآن." : "تعرض الصفحة الرئيسية هذه الأرقام عندما يصل عدد المشاركين إلى " + min + " على الأقل. لا يُحتسب المشرفون ولا حساب المحكّمين ولا الضيوف.",
     guestCta: "جرّب الوكيل الحقيقي",
     guestCtaNote: "وكيل كفاءة الحقيقي في حساب ضيف خاص لمدة 24 ساعة، مع تقويم تجريبي. دون إنشاء حساب.",
     guestStarting: "جارٍ تجهيز حساب الضيف…", guestBusy: "كثيرون يجرّبون كفاءة الآن. يُرجى المحاولة بعد ساعة.",
@@ -4171,6 +4201,7 @@ async function loadMetrics() {
   if (error) return say(errMsg(error), true);
   adm.metrics = data;
   renderMetrics();
+  loadAdminImpact();
 }
 $("met-admins").addEventListener("change", loadMetrics);
 $("met-refresh").addEventListener("click", () => busy([$("met-refresh")], async () => { await Promise.all([loadParticipants(), loadMetrics()]); }));
@@ -4218,6 +4249,45 @@ async function loadJudge() {
     say(t("judgeResetDone"));
   }
 }
+// ---------- Pilot impact (counts only) ----------
+function impactTiles(d) {
+  const pctTxt = (v) => (v == null ? "–" : v + "%");
+  const tiles = [
+    [d.people, "impPeople"], [d.leave_by_messages, "impLeave"], [d.calendar_changes, "impCal"],
+    [t("impSugg")(d.suggestions_accepted ?? 0, d.suggestions_offered ?? 0), "impSuggL"],
+    [d.minutes_saved, "impMin"], [pctTxt(d.approval_rate), "impRate"], [d.safety_stops, "impStops"],
+    [pctTxt(d.voice_or_gaze_pct), "impAccess"],
+  ];
+  return tiles.map(([v, k]) => el("div", { class: "tile" }, el("b", { text: String(v ?? 0) }), el("span", { text: t(k) })));
+}
+let impactData = null;
+function renderImpact() {
+  const d = impactData;
+  $("impact").classList.toggle("hidden", !(d && d.enough));
+  if (!d || !d.enough) return;
+  $("impact-tiles").replaceChildren(...impactTiles(d));
+  $("impact-note").textContent = t("impNote")(fmtDay(d.since), fmtTime(d.computed_at));
+}
+async function loadImpact() {
+  const { data, error } = await db.rpc("get_impact");
+  impactData = error ? null : data;
+  renderImpact();
+}
+let adminImpactData = null;
+function renderAdminImpact() {
+  const d = adminImpactData;
+  if (!d) return;
+  $("imp-admin-tiles").replaceChildren(...impactTiles(d));
+  $("imp-admin-note").textContent = t("impAdminNote")(!!d.public, d.min_people);
+}
+async function loadAdminImpact() {
+  const { data, error } = await db.rpc("admin_impact");
+  if (error) return;
+  adminImpactData = data;
+  renderAdminImpact();
+}
+loadImpact();
+
 // ---------- Guest account ("Try the real agent") ----------
 const guest = { on: false, expires: null, events: [], ending: false };
 function guestHide(on) {
@@ -4373,6 +4443,9 @@ function pilotRelabel() {
   if (adm.metrics) renderMetrics();
   if (adm.judges) renderJudgeAdmin();
   renderJudge();
+  renderGuest();
+  renderImpact();
+  renderAdminImpact();
 }
 window.pilotReady = true;
 
