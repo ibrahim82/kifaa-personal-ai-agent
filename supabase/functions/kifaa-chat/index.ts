@@ -5,7 +5,8 @@
 // user's own conversation. The Anthropic API key (edge function secret ANTHROPIC_API_KEY, saved by
 // the owner) never leaves this function. Each conversation gets its own KIFAA agent token, stored
 // only in a per-conversation Anthropic vault; ending the conversation deletes the vault and revokes
-// the token. Each conversation is capped at $3 by a Managed Agents session budget.
+// the token. Each conversation is capped at $3 by a Managed Agents session budget ($1 for guest
+// accounts, setting guest_chat_budget_cents), and all guest chats together have a daily cap.
 //
 // Actions (POST JSON): status | start | send {conversation_id, text} | poll {conversation_id} | end {conversation_id}
 //   | new: end the open conversation and start a fresh one, but only if today's limit allows a new one
@@ -129,10 +130,13 @@ async function startConversation(userId: string) {
   if (begin?.outcome === "open_exists") return { conversation_id: begin.conversation_id, resumed: true };
   if (begin?.outcome === "no_access") return { error: "no_access" };
   if (begin?.outcome === "daily_limit") return { error: "daily_limit", limit: begin.limit };
+  if (begin?.outcome === "guest_busy") return { error: "guest_busy" };
   if (begin?.outcome !== "created") throw new Error("unexpected begin result");
 
   const convId: string = begin.conversation_id;
   const agent = begin.agent ?? {};
+  // Guest chats get the smaller budget the database hands back (setting guest_chat_budget_cents).
+  const budgetCents = begin.guest && Number(begin.budget_cents) > 0 ? String(Math.floor(Number(begin.budget_cents))) : BUDGET_CENTS;
   let vaultId: string | null = null;
   try {
     const vault = await anthropic!.beta.vaults.create({ display_name: `KIFAA chat ${convId.slice(0, 8)}` });
@@ -146,7 +150,7 @@ async function startConversation(userId: string) {
       environment_id: agent.environment_id,
       vault_ids: [vault.id],
       title: `KIFAA chat ${convId.slice(0, 8)}`,
-      budget: { type: "limit", max_list_cost: { amount: BUDGET_CENTS, currency: "USD" } },
+      budget: { type: "limit", max_list_cost: { amount: budgetCents, currency: "USD" } },
     } as any);
     await rpc("kifaa_chat_bind", { p_conversation: convId, p_anthropic_session_id: session.id, p_vault_id: vault.id });
     return { conversation_id: convId, resumed: false };
@@ -335,6 +339,13 @@ Deno.serve(async (req) => {
     if (action === "poll") {
       if (!conv.anthropic_session_id) return json(req, 200, { conversation_id: conv.conversation_id, status: conv.status, messages: [], busy: false });
       const result = await poll(conv);
+      // Guest chats run on the smaller guest budget, so show that one.
+      const { data: guestRow } = await db.from("kifaa_guest_accounts").select("user_id").eq("user_id", userId).maybeSingle();
+      if (guestRow) {
+        const { data: setting } = await db.from("kifaa_settings").select("value").eq("key", "guest_chat_budget_cents").maybeSingle();
+        const cents = Number(setting?.value);
+        result.budget_usd = (cents > 0 ? Math.floor(cents) : 100) / 100;
+      }
       // Pilot metrics: keep the conversation's running cost (never lowers it).
       if (typeof result.cost_usd === "number") {
         await rpc("kifaa_chat_cost", { p_user: userId, p_conversation: conv.conversation_id, p_cost: result.cost_usd }).catch(() => {});
