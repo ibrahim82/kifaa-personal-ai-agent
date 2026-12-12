@@ -1,14 +1,33 @@
 # KIFAA | كفاءة — personal AI agent
 
-KIFAA is a bilingual (Arabic and English) personal assistant that plans your day, tracks traffic to your
-appointments, manages your Google Calendar with your approval, compares restaurants and hotels, and sends a
-morning brief and travel alerts on Telegram. It is built for accessibility: voice input and read-aloud,
-plain-language mode, display settings, and a gaze/switch mode for people who use eye trackers or a single switch.
+**KIFAA gets you there on time, without double bookings, and never acts without asking.**
+
+It is a bilingual (Arabic and English) personal agent for people in Dubai who live by their calendar and drive
+between meetings, and for people who can't easily type: everything works by voice, by eye gaze or with one switch.
 
 Entry for the Dubai Chambers "Create AI Agents" championship, category Best Personal AI Agent.
 
 - Live app: https://ibrahim82.github.io/kifaa-approvals/
 - Privacy policy: https://ibrahim82.github.io/kifaa-approvals/privacy.html
+
+## A day with KIFAA
+
+Mariam (sample persona) is a project manager who drives from Dubai Internet City to client meetings across town.
+
+1. **07:00, the morning brief on Telegram.** Today's events and when to leave for each. Right after it, one
+   problem it found: the 10:00 supplier call sits inside the 09:30 team sync. Should it move to 10:30?
+   **Approve** / **Not now**.
+2. **Two taps.** Mariam taps Approve, then **Yes, move it**. KIFAA moves the call to 10:30 in her real Google
+   Calendar and edits the message to say it's done. Nothing moved before the second tap.
+3. **15:10, traffic gets worse.** The watcher sees she must leave by 15:20 for the 16:00 dentist, and the
+   15:00 budget review is in the way. It sends the leave-by time and offers to move the review to 17:00, with the
+   same two-tap approval.
+4. **In the app, by voice or in Arabic.** "Compare dinner spots near Kite Beach" or "Is this message a scam?"
+   KIFAA reads, plans and compares on its own, and asks before anything is changed, sent or shared.
+
+**The agent loop:** it notices (traffic, clashes), plans (leave-by time, a free slot that doesn't clash),
+asks (a consent request bound to the exact change), acts once (the approval is used up before Google is called),
+and reports (every step is in the audit log, without message content).
 
 ## How it fits together
 
@@ -48,47 +67,53 @@ changes to the user's own Google Calendar; every tool call is audited without st
   empty one. The live project is the source of truth for the schema.
 - No keys are stored here. Secrets (Anthropic API key, Google OAuth client, Google Maps key, Telegram bot token)
   live as Supabase edge function secrets. The Supabase publishable key in `web/index.html` is public by design.
-- Run the logic tests with `deno test supabase/functions/kifaa-mcp/caltime_test.ts` (and the other `*_test.ts` files).
+- Run the logic tests as in `docs/BENCH.md` (Node 22, no database needed).
+
+## Deploying this branch
+
+Nothing here is live until it is deployed. In order:
+
+1. Apply the migrations `20261212100000_kifaa_proactive_approvals.sql`, `20261212110000_kifaa_guest_mode.sql` and
+   `20261212120000_kifaa_impact.sql`.
+2. In Supabase Auth settings, turn on **anonymous sign-ins** (needed for Try the real agent). Consider turning
+   on CAPTCHA for anonymous sign-ins too; the database already allows at most 40 new guests an hour.
+3. Deploy the edge functions `kifaa-watcher`, `kifaa-brief`, `kifaa-mcp` and `kifaa-compare`.
+4. Re-run the Telegram webhook setup, so Telegram sends button taps (`callback_query`):
+   `select public.kifaa_watcher_call('{"action":"setup_telegram"}');`
+5. Publish `web/index.html` and `web/privacy.html` to the public `kifaa-approvals` repo.
 
 ## For judges
 
-**What it is.** KIFAA is a calm, bilingual (Arabic/English) personal agent for
-busy people in Dubai and for people who cannot easily type: it plans the day
-around live traffic, manages Google Calendar **only with approval**, compares
-places, and sends a morning brief and leave-by alerts on Telegram. Accessibility
-is core, not a mode bolted on: voice in/out (including Arabic dialects),
-plain-language mode, large-text/high-contrast display settings, and gaze/switch
-control with longer dwell on Approve/Deny.
+**Try it in one tap.** On the live app, **Try the real agent** opens the full signed-in app in a private guest
+account for 24 hours: the real agent, sample data, and a sample calendar with a planned clash. Ask "Check my
+calendar today" and approve the fix; the sample calendar on the page shows what changed. No sign-up, nothing
+leaves KIFAA (Telegram and Google Calendar are off for guests), and the account is erased after 24 hours. The
+judge test account in the submission adds a real demo Google Calendar and Telegram, so you can see the two-tap
+approvals arrive on a phone. The no-sign-in demo on the page walks through the approval flow with sample data.
 
-**Try it.** Live app: https://ibrahim82.github.io/kifaa-approvals/ — the public
-page includes a no-sign-in demo of the approval flow (routine reminder,
-sensitive family share, and an excessive-data request KIFAA flags), and the
-full app is available in the judge test account (credentials in the submission;
-sample data resets nightly, 03:07 Dubai).
+**Safety model.** The database, not the prompt, is the boundary: every protected action needs a consent request
+the user approves (in the app, or with two taps on Telegram for a suggestion KIFAA made); the server trust policy
+decides risk and BLOCKs account changes, data deletion, sensitive or excessive-scope sharing, and large payments;
+approvals bind to a hash of the exact parameters and execute once; memories stay pending until the user confirms
+them; every decision and refusal is audited. Nothing outside KIFAA happens except approved changes to the user's
+own Google Calendar; payments, messages and bookings stay simulated. The agent's only tools are the `kifaa-mcp`
+gateway; it has no shell, files or web access, and its per-conversation token is held in a vault the agent never
+sees. A separate executor agent, with only the three execution/status tools, runs approved actions. KIFAA offers
+at most 4 suggestions a day, and only to move one of your own meetings.
 
-**Safety model.** The database, not the prompt, is the boundary: every
-protected action needs a consent request the user approves in the app; the
-server trust policy decides risk and BLOCKs account changes, data deletion,
-sensitive or excessive-scope sharing, and large payments; approvals bind to a
-hash of the exact parameters and execute once; memories stay pending until the
-user confirms them; every decision and refusal is audited. Nothing outside
-KIFAA happens except approved changes to the user's own Google Calendar —
-payments, messages and bookings stay simulated. The agent's only tools are the
-`kifaa-mcp` gateway; it has no shell, files or web access, and its per-conversation
-token is held in a vault the agent never sees. A separate executor agent, with
-only the three execution/status tools, runs approved actions.
+**Impact.** The landing page shows what KIFAA has done for pilot participants, as counts only: leave-by messages,
+calendar changes made after approval, problems it spotted first and the share accepted, minutes saved (from the
+weekly check-in), approval rate, safety stops, and voice or gaze use. It appears once at least 5 people are in
+the pilot; admins, the judge account and guests are never counted.
 
-**Evidence.** 125 automated logic checks pass (calendar maths, ranking,
-travel-alert decisions, morning brief; see `docs/BENCH.md` for commands, the
-safety-scenario table, and the honest gaps list). SQL test scripts cover
-cross-user isolation, consent integrity and privilege boundaries and roll
-themselves back.
+**Evidence.** 174 automated logic checks pass (calendar maths, ranking, travel-alert decisions, morning brief,
+proactive suggestions, the sample calendar). SQL test scripts cover cross-user isolation, consent integrity,
+privilege boundaries, two-tap approvals, guest accounts and the impact counts, and roll themselves back. See
+`docs/BENCH.md` for commands, the safety-scenario table and the honest gaps list.
 
-**Planned pricing** (pilot estimates, not yet charged): Personal AED 29/month,
-Family AED 49/month, Care provider AED 39 per person/month. Payers: the user,
-their family, or a care provider.
+**Planned pricing** (pilot estimates, not yet charged): Personal AED 29/month, Family AED 49/month, Care provider
+AED 39 per person/month. Payers: the user, their family, or a care provider.
 
-**Roadmap.** Commit a base-schema/policy dump so isolation is verifiable from
-source; scope and rate-limit agent tokens; server-rendered approval summaries;
-consent for privacy opt-in changes; per-judge demo identities; then real
-execution for messaging/booking behind the same consent gateway.
+**Roadmap.** Commit a base-schema/policy dump so isolation is verifiable from source; scope and rate-limit agent
+tokens; server-rendered approval summaries; consent for privacy opt-in changes; then real execution for
+messaging and booking behind the same consent gateway.

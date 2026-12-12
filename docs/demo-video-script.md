@@ -13,53 +13,53 @@ The video is embedded in slide 4 of the pitch deck and played inside the 6-minut
 
 ## Before you record
 
-- Use a **demo account** with made-up data only (invite one from the Admin screen with an address you own).
-- Give it these Google Calendar events for the recording day:
-  - 09:30–10:30 **Team sync**
+- Use the **judge test account** or a demo account with made-up data only, signed in on a laptop, with its
+  Telegram open on your phone (mirror the phone on screen).
+- Give its Google Calendar these events for the recording day (they match the guest sample calendar):
+  - 09:30–10:30 **Team sync** (organised by someone else)
   - 10:00–10:30 **Supplier call** (overlaps on purpose)
-  - 13:00 **Lunch with Omar**, Dubai Mall
-- Link Telegram and save a home address at a public landmark.
-- Hide bookmarks, other tabs, notifications and your real calendar.
-- Fill in the bracketed numbers from the pilot dashboard first.
+  - 15:00–15:30 **Budget review**, and a **Dentist** task at 16:00 at Dubai Healthcare City with traffic tracking on
+- Save home and work addresses at public landmarks. Hide bookmarks, other tabs, notifications and your real calendar.
+- Fill in the bracketed numbers from the impact numbers on the admin page first. Leave out any you don't have yet.
 
 ---
 
-### 1 · User and problem (0:00–0:22)
+### 1 · One person, one problem (0:00–0:20)
 
-**Screen:** your webcam large for 3 seconds, then shrink it to the corner. Show the calendar with the clash. Lower-third label: **Sample data**.
+**Screen:** your webcam large for 3 seconds, then in the corner. The calendar with the clash. Label: **Sample data**.
 
-> I'm [name], and I built KIFAA for busy people in Dubai, and for people who can't easily type. Here's a real morning: two meetings overlap at ten, and lunch is across town. In our pilot, people told us planning the day took [__] minutes.
+> I'm [name]. KIFAA is for people in Dubai who live by their calendar and drive between meetings. Meet Mariam's day: two meetings overlap at ten, and a dentist across town at four.
 
-### 2 · Agent at work (0:22–0:46)
+### 2 · KIFAA notices first (0:20–0:50)
 
-**Screen:** the morning brief arrives on Telegram. Then the web app: say "Move the supplier call to 10:30". The approval card appears; click **Approve**. Cut to Google Calendar with the moved event.
+**Screen:** the morning brief on the phone, then the suggestion under it. Tap **Approve**, then **Yes, move it**. Cut to Google Calendar: the call is at 10:30. Label: **Sped up** if you cut a wait.
 
-> At seven, KIFAA sends my brief: today's events, the clash, and when to leave for lunch. I ask it to move the call. It shows me the exact change and waits. I approve, and my real calendar updates. Planning now takes [__] minutes.
+> At seven, KIFAA sends her plan, and it has already found the clash. It offers one fix. Approve, then yes, and her real calendar updates. Nothing moved before her second tap.
 
-### 3 · How it works (0:46–1:16)
+### 3 · Then traffic changes (0:50–1:15)
 
-**Screen:** the "leave by" Telegram alert. Then the deck's architecture slide for 5 seconds. Then ask KIFAA to pay a bill and show its refusal.
+**Screen:** the leave-by alert: leave by 15:20, and an offer to move the budget review to 17:00. Approve it the same way.
 
-> KIFAA runs on Claude, and uses Google Calendar, live traffic from Google Maps, and Telegram. Every change goes through a gateway in our database that checks my approval, and each approval works once. It won't make payments or message people for me: those stay simulated. My data is locked to my account, and I can erase it any time.
+> At three, traffic builds on Al Khail Road. KIFAA tells her to leave by 3:20, and offers to move the review that's in the way. She's on time, and nobody was double-booked.
 
-### 4 · Evidence (1:16–1:40)
+### 4 · Safe by design (1:15–1:35)
 
-**Screen:** the Admin dashboard (totals only), then the test results.
+**Screen:** in the app, ask KIFAA to pay a bill and show the refusal. Then the audit list.
 
-> One thing broke: Google refused calendar changes, and KIFAA wrongly told me to reconnect. It now reports the real reason. We passed [29] of [29] safety tests. A conversation costs about [$__], and [__]% of replies were rated helpful.
+> Every change goes through a gateway in our database. An approval matches one exact change and works once. Payments and messages stay simulated, and every step is logged without reading content.
 
-### 5 · Why it wins (1:40–1:52)
+### 5 · Evidence and access (1:35–1:52)
 
-**Screen:** Settings → Gaze mode: the ring fills on a button. Then the Arabic chat.
+**Screen:** the impact numbers on the landing page, then gaze mode filling a button, then the Arabic chat.
 
-> Today you juggle a calendar, a maps app and reminders. KIFAA joins them, asks before acting, and works by eye gaze, one switch or voice, in Arabic or English. We plan around AED [__] a month — an estimate.
+> In our pilot, KIFAA sent [__] leave-by plans and made [__] approved calendar changes; people said it saved [__] minutes. It works by voice, by eye gaze, in Arabic or English.
 
-### 6 · Next and try it (1:52–2:00)
+### 6 · Try it (1:52–2:00)
 
-**Screen:** closing slide with the link and a QR code.
+**Screen:** the landing page; click **Try the real agent**. Closing slide with the link and a QR code.
 
-> Next: chat in Telegram and real bookings. Try it at the link below.
+> Try the real agent yourself, in one tap, at the link below.
 
 ---
 
-**Word count:** about 240 spoken words, leaving room for pauses. Read it aloud with a timer, and cut words before you rush.
+**Word count:** about 170 spoken words, leaving room for pauses. Read it aloud with a timer, and cut words before you rush.
