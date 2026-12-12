@@ -481,6 +481,11 @@
   .pitch { margin-top: 2rem; display: grid; gap: 1rem; }
   .pitch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 1rem; align-items: start; }
   .pitch-grid > section { margin: 0; }
+  /* The who-can-see table needs the full width on tablets and phones, so the list sits above it
+     and the table fits without scrolling sideways. */
+  .safety-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+  .safety-grid table.data-table { min-width: 0; }
+  @media (max-width: 64rem) { .safety-grid { grid-template-columns: minmax(0, 1fr); } }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; counter-reset: step; }
   .steps li { padding-inline-start: 3rem; position: relative; }
   .steps li::before { counter-increment: step; content: counter(step); position: absolute; inset-inline-start: 0; top: 0;
@@ -765,7 +770,7 @@
       </div>
       <section class="panel" aria-labelledby="safety-h">
         <h2 id="safety-h" data-t="safetyTitle"></h2>
-        <div class="pitch-grid">
+        <div class="pitch-grid safety-grid">
           <div>
             <ul class="scope-list">
               <li data-t="safety1"></li>
