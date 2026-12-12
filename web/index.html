@@ -1546,6 +1546,8 @@ const T = {
     chatThinking: "KIFAA is working on it…", chatUsed: "KIFAA used", chatCost: "Cost so far:", chatOf: "of",
     chatEnded: "Conversation ended. Its token was revoked.", chatClosed: "This conversation has ended. Start a new one.",
     chatBudget: "This conversation reached its $3 limit. End it and start a new one.",
+    chatIntroGuest: "Start a conversation to plan your day, add tasks or have KIFAA prepare something. Guest conversations are capped at $1 of Claude usage. Your messages are processed by Anthropic and kept in KIFAA's Anthropic workspace until deleted.",
+    chatBudgetGuest: "This conversation reached its $1 guest limit. End it and start a new one.",
     chatNoAccess: "Chat isn't turned on for this account.",
     chatNotConfigured: "Chat isn't set up yet: the Anthropic API key hasn't been saved in Supabase.",
     chatDailyLimit: "You've reached today's limit of new conversations. Try again tomorrow.",
@@ -1957,6 +1959,8 @@ const T = {
     chatThinking: "كفاءة يعمل على طلبك…", chatUsed: "استخدم كفاءة", chatCost: "التكلفة حتى الآن:", chatOf: "من",
     chatEnded: "انتهت المحادثة وأُلغي رمزها.", chatClosed: "انتهت هذه المحادثة. ابدأ محادثة جديدة.",
     chatBudget: "وصلت هذه المحادثة إلى حدها البالغ 3 دولارات. أنهِها وابدأ محادثة جديدة.",
+    chatIntroGuest: "ابدأ محادثة لتخطيط يومك أو إضافة مهام أو طلب تجهيز شيء ما. لمحادثات الضيف حد أقصى دولار واحد من استخدام Claude. تُعالَج رسائلك لدى Anthropic وتُحفظ في مساحة كفاءة لديها حتى تُحذف.",
+    chatBudgetGuest: "وصلت هذه المحادثة إلى حد الضيف البالغ دولارًا واحدًا. أنهِها وابدأ محادثة جديدة.",
     chatNoAccess: "المحادثة غير مفعّلة لهذا الحساب.",
     chatNotConfigured: "المحادثة غير جاهزة بعد: لم يُحفظ مفتاح Anthropic في Supabase.",
     chatDailyLimit: "وصلت إلى حد المحادثات الجديدة لهذا اليوم. حاول غدًا.",
@@ -2273,6 +2277,9 @@ const T = {
 };
 let lang = localStorage.getItem("kifaa-lang") || ((navigator.language || "").startsWith("ar") ? "ar" : "en");
 const t = (k) => T[lang][k] ?? T.en[k] ?? k;
+// Guest accounts have a smaller per-chat budget, so a few chat lines have a guest wording.
+function guestOn() { try { return guest.on === true; } catch (_) { return false; } }
+const tc = (k) => (guestOn() && T.en[k + "Guest"] !== undefined ? t(k + "Guest") : t(k));
 const $ = (id) => document.getElementById(id);
 
 function applyLang() {
@@ -2724,7 +2731,8 @@ function chatView(mode, statusKey) {
   $("chat-form").classList.toggle("hidden", mode !== "open");
   $("chat-new").classList.toggle("hidden", mode !== "open");
   if (mode !== "open") $("chat-busy").classList.add("hidden");
-  if (statusKey !== undefined) $("chat-status").textContent = statusKey ? t(statusKey) : "";
+  if (statusKey !== undefined) $("chat-status").textContent = statusKey ? tc(statusKey) : "";
+  chat.statusKey = statusKey;
   $("chat-retry").classList.toggle("hidden", !(mode === "off" && statusKey === "chatError"));
   markEmpty();
 }
@@ -2783,8 +2791,8 @@ function renderChat(s) {
   renderChoices(s.busy || s.status === "ended" ? [] : options);
   $("chat-busy").classList.toggle("hidden", !s.busy);
   $("chat-cost").textContent = s.cost_usd == null ? "" :
-    t("chatCost") + " $" + s.cost_usd.toFixed(2) + " " + t("chatOf") + " $" + (s.budget_usd || 3).toFixed(2);
-  if (s.stop === "budget_reached") $("chat-status").textContent = t("chatBudget");
+    t("chatCost") + " $" + s.cost_usd.toFixed(2) + " " + t("chatOf") + " $" + (s.budget_usd || (guestOn() ? 1 : 3)).toFixed(2);
+  if (s.stop === "budget_reached") $("chat-status").textContent = tc("chatBudget");
 }
 function announce(text) {
   const a = $("chat-announce");
@@ -4317,6 +4325,7 @@ function guestHide(on) {
 function renderGuest() {
   $("guest").classList.toggle("hidden", !guest.on);
   guestHide(guest.on);
+  if (chat.mode === "idle" && chat.statusKey === "chatIntro") $("chat-status").textContent = tc("chatIntro");
   if (!guest.on) return;
   $("guest-when").textContent = guest.expires ? t("guestWhen")(fmtTime(guest.expires)) : "";
   const list = $("guest-cal");
@@ -4330,7 +4339,7 @@ function renderGuest() {
     const yes = el("button", { type: "button", class: "danger", text: t("guestEndYes") });
     const no = el("button", { type: "button", text: t("cancel") });
     yes.addEventListener("click", () => busy([yes, no], async () => {
-      await db.rpc("guest_end").catch(() => {});
+      try { await db.rpc("guest_end"); } catch (_) { /* sign out anyway */ }
       await db.auth.signOut();
       say(t("guestEnded"));
     }));
