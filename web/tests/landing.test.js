@@ -56,3 +56,17 @@ test("no screenshot images or external assets in the new sections", () => {
   assert.ok(!/<img|https?:\/\//.test(section));
   assert.ok(section.includes('aria-hidden="true"')); // decorative gaze visual
 });
+
+test("first screen has one main button and no pills that look tappable", () => {
+  const hero = html.slice(html.indexOf('<div class="hero">'), html.indexOf('<h2 id="signin-h"'));
+  assert.equal((hero.match(/class="primary/g) || []).length, 1, "exactly one primary button in the hero");
+  assert.ok(hero.includes('id="guest-cta"') && hero.includes('class="primary cta-main"'));
+  assert.ok(hero.includes('id="demo-cta"') && hero.includes('id="hero-signin"'), "demo and sign-in stay reachable");
+  assert.ok(!hero.includes('class="chips"'), "old pill list is gone");
+  assert.ok(!/<li[^>]*>\s*<button/.test(hero) && hero.includes('class="can-list"'), "list items are plain text");
+  assert.ok(html.indexOf('id="guest-cta"') < html.indexOf('class="can-list"'), "main button comes before the list, so it shows first on a phone");
+  for (const k of ["heroMainCta", "heroMainNote", "heroDemoCta"]) {
+    assert.ok(enKeys.has(k), "en missing " + k);
+    assert.ok(arKeys.has(k), "ar missing " + k);
+  }
+});
