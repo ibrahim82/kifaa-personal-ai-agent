@@ -70,3 +70,26 @@ test("first screen has one main button and no pills that look tappable", () => {
     assert.ok(arKeys.has(k), "ar missing " + k);
   }
 });
+
+test("calm theme: warm paper, no pattern, contrast kept, high contrast still wins", () => {
+  const i = html.indexOf("/* Calm theme (2026-12)");
+  assert.ok(i > 0 && i < html.indexOf("</style>"), "calm theme block sits at the end of the styles");
+  const calm = html.slice(i, html.indexOf("</style>"));
+  assert.ok(/--pattern:\s*none/.test(calm), "star pattern is off");
+  assert.ok(/\.gold-rule\s*{\s*display:\s*none/.test(calm), "coloured rule is replaced by a hairline");
+  assert.ok(/--bg:\s*#f8f6f1/.test(calm) && /--accent:\s*#1e3a5f/.test(calm), "warm paper with KIFAA navy as the one accent");
+  const lum = (h) => { const c = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)
+    .map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const v = (name, from) => from.match(new RegExp("--" + name + ":\\s*(#[0-9a-f]{6})"))[1];
+  const dark = calm.slice(calm.indexOf("prefers-color-scheme: dark"));
+  for (const set of [calm, dark]) {
+    assert.ok(ratio(v("ink", set), v("bg", set)) >= 7, "body text");
+    assert.ok(ratio(v("muted", set), v("bg", set)) >= 4.5, "muted text");
+    assert.ok(ratio(v("muted", set), v("card", set)) >= 4.5, "muted text on cards");
+    assert.ok(ratio(v("field", set), v("card", set)) >= 3, "input borders");
+    assert.ok(ratio(v("accent-ink", set), v("accent", set)) >= 4.5, "main button text");
+  }
+  assert.ok(!/anthropic|claude/i.test(calm), "no other product's name in the theme");
+  assert.ok(!/:root\s*{[^}]*!important/.test(calm), "high contrast mode keeps priority");
+});

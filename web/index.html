@@ -617,6 +617,87 @@
   .scale button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   .invite-link { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: .8rem; margin-top: .4rem; }
   #checkin { border: 2px solid var(--gold); }
+  /* Calm theme (2026-12): warm off-white paper, one navy accent, serif headings over a plain sans body,
+     flat soft cards and lots of space. Gold stays in the KIFAA logo only. Contrast checked: body text
+     14.5:1, muted text 6.5:1, field borders 3.4:1, all at or above WCAG AA. High contrast mode still wins. */
+  :root {
+    --bg: #f8f6f1; --card: #fffefb; --ink: #24231f; --muted: #5c5850; --line: #e6e1d6; --field: #8a8478;
+    --accent: #1e3a5f; --accent-ink: #ffffff; --accent-soft: #e9eef4; --gold-soft: #f1ede4; --gold-ink: #7a5216;
+    --radius: 18px; --pattern: none;
+    --shadow-soft: 0 1px 2px rgba(36, 35, 31, .04), 0 8px 24px -18px rgba(36, 35, 31, .25);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1c1a; --card: #262522; --ink: #eeebe3; --muted: #b8b3a8; --line: #3a3833; --field: #8f897d;
+            --accent: #a8c4e6; --accent-ink: #0d1826; --accent-soft: #283240; --gold-soft: #2d2b26; --gold-ink: #e2b76b;
+            --shadow-soft: 0 1px 2px rgba(0, 0, 0, .3); }
+  }
+  html.hc { --shadow-soft: none; }
+  body { line-height: 1.6; }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -.005em; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-weight: 600; letter-spacing: 0; }
+  main { padding: 1.75rem 1.5rem 2.5rem; }
+
+  /* Flat masthead with a hairline under it instead of the coloured rule */
+  .masthead { background: var(--bg); border-bottom: 1px solid var(--line); padding: .9rem 1.5rem; }
+  .gold-rule { display: none; }
+  html.hc .gold-rule { display: block; height: 2px; }
+  .tools button { background: var(--card); border-color: var(--line); color: var(--ink); border-radius: 12px; }
+  .tools button:hover { background: var(--gold-soft); border-color: var(--line); }
+  html.hc .tools button { border-color: var(--ink); }
+
+  /* Soft rounded cards, no decorations */
+  .card, .panel { border-radius: var(--radius); border-color: var(--line); box-shadow: var(--shadow-soft); padding: 1.3rem; }
+  .panel h2::before { display: none; }
+  .chat-card { border-top: 0; }
+  .banner { background: var(--gold-soft); border-color: var(--line); }
+  .signin-wrap > .card { box-shadow: var(--shadow-soft); border-radius: 22px; padding: 1.6rem; }
+
+  /* Buttons: one filled navy button for the main action, quiet outlines for the rest */
+  button { border-radius: 12px; }
+  button:hover { border-color: var(--field); background: var(--gold-soft); }
+  button.primary:hover { background: var(--accent); filter: brightness(1.1); }
+  button.ghost { border-width: 1px; border-color: var(--field); color: var(--ink); }
+  button.ghost:hover { background: var(--gold-soft); }
+  button.cta-main { border-radius: 14px; box-shadow: none; }
+  html.hc button.ghost { border-color: var(--ink); }
+  input, select { border-radius: 12px; }
+
+  /* Icons use the one accent; gold is kept for the logo */
+  .chip-ico, .feat-ico { color: var(--accent); }
+  .chip-ico { background: var(--accent-soft); }
+  .feat-ico { background: var(--accent-soft); border-color: transparent; border-radius: 14px; }
+  .logo-mark, .hero-mark, .end-logo { box-shadow: none; }
+  .judge-note { border-inline-start-color: var(--line); }
+
+  /* Landing sections: open paper, not pattern blocks */
+  .showcase { background: var(--card); border-radius: 24px; box-shadow: var(--shadow-soft); }
+  .mock-chat { background: var(--bg); box-shadow: none; border-radius: 20px; }
+  .feat { border-radius: 20px; box-shadow: none; }
+  .feat:hover { transform: none; box-shadow: var(--shadow-soft); }
+  .scam-band { box-shadow: none; border-radius: 24px; }
+  .scam-shield { background: var(--accent-soft); color: var(--accent); }
+  .scam-steps li { background: var(--bg); border: 1px solid var(--line); }
+  .end-band { background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+  .end-band p { opacity: 1; color: var(--muted); }
+  .end-band button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .end-band button.ghost { border-color: var(--field); color: var(--ink); }
+  .end-band button.ghost:hover { background: var(--gold-soft); }
+  .end-band button.cta-quiet { color: var(--accent); }
+
+  /* Settings: calm headers and icons */
+  .set-ico { background: var(--bg); color: var(--accent); border-color: var(--line); }
+  .set-item[aria-current="true"] .set-ico { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .set-panes > section::before { background: var(--bg); }
+  .set-head-ico { background: var(--accent-soft); color: var(--accent); box-shadow: none; border: 1px solid var(--line); }
+  html.hc .set-head-ico { background: var(--card); color: var(--ink); border: 2px solid var(--ink); }
+
+  /* Chat: one centred conversation, a plain bubble for you, open text for KIFAA, one large message box */
+  .composer { border-radius: 24px; border-color: var(--line); box-shadow: var(--shadow-soft); }
+  .composer:focus-within { border-color: var(--field); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .msg.user { background: var(--gold-soft); border-color: transparent; border-radius: 18px; }
+  html.hc .msg.user { background: var(--card); border-color: var(--ink); }
+  .phrases button { box-shadow: none; border-radius: 99px; background: var(--card); }
+  .side > .panel { border-radius: 18px; }
 </style>
 </head>
 <body>
