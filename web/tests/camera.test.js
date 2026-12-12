@@ -86,3 +86,29 @@ test("camera i18n keys exist in both English and Arabic", () => {
     assert.ok(arKeys.has(k), "ar missing " + k);
   }
 });
+
+test("paused gaze button keeps readable text on the calm theme", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const calm = page.slice(page.indexOf("/* Calm theme (2026-12)"), page.indexOf("</style>"));
+  assert.ok(/\.gaze-float button\[aria-pressed="true"\]\s*{[^}]*background:\s*var\(--accent\)[^}]*color:\s*var\(--accent-ink\)/.test(calm),
+    "Resume gaze uses navy with its own text colour, not white on gold");
+  assert.ok(/html\.gaze button\.cta-quiet\s*{\s*min-height:\s*60px/.test(calm), "quiet links grow to 60px in gaze mode");
+});
+
+test("dwell ring stays visible over navy buttons", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const calm = page.slice(page.indexOf("/* Calm theme (2026-12)"), page.indexOf("</style>"));
+  const ring = calm.slice(calm.lastIndexOf(".dwell-ring {"));
+  assert.ok(/border:\s*2px solid var\(--card\)/.test(ring), "light outer edge");
+  assert.ok(ring.includes("conic-gradient(var(--accent) calc(var(--p, 0) * 1turn), var(--card) 0)"), "solid light track behind the navy progress");
+});
+
+test("switch scanning reads a button's name and description as separate words", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  const fn = page.slice(page.indexOf("function nodeText(n)"), page.indexOf("function groupName("));
+  assert.ok(/querySelectorAll\("\*"\)\.forEach\(\(x\) => x\.append\(" "\)\)/.test(fn), "spaces between child spans");
+  assert.ok(fn.indexOf('x.append(" ")') < fn.indexOf("textContent"), "spaces are added before the text is read");
+});

@@ -699,6 +699,18 @@
   html.hc .msg.user { background: var(--card); border-color: var(--ink); }
   .phrases button { box-shadow: none; border-radius: 99px; background: var(--card); }
   .side > .panel { border-radius: 18px; }
+
+  /* Eye and switch control on the calm theme. Gold stays the colour of "you are choosing this", so it is never
+     confused with the navy keyboard focus ring (gold outline is 3.7:1 on the page). The paused button was white
+     on gold (4.0:1 light, 1.9:1 dark), so it now uses navy with its own text colour (11.5:1 light, 9.9:1 dark). */
+  .gaze-float button { box-shadow: var(--shadow-soft); border-color: var(--field); }
+  .gaze-float button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  html.gaze button.cta-quiet { min-height: 60px; }
+  /* The dwell ring was navy on a see-through track, so it vanished over navy buttons such as Approve and
+     Try KIFAA now. It now has a solid light track and light edges, so the navy progress shows on any button. */
+  .dwell-ring { border: 2px solid var(--card);
+    background: radial-gradient(circle, var(--card) 0 16px, transparent 16.5px),
+                conic-gradient(var(--accent) calc(var(--p, 0) * 1turn), var(--card) 0); }
 </style>
 </head>
 <body>
@@ -4952,6 +4964,7 @@ function nodeText(n) {                                 // visible name, without 
   if (lab) return lab;
   const c = n.cloneNode(true);
   c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
+  c.querySelectorAll("*").forEach((x) => x.append(" "));  // a name and its description are separate spans: keep a space between them
   return c.textContent.replace(/\s+/g, " ").trim();
 }
 function groupName(node, items) {
