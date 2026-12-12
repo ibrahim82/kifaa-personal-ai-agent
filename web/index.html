@@ -662,9 +662,11 @@
         </ul>
         <div class="cta-row">
           <button id="demo-cta" type="button" class="primary cta" data-t="demoCta"></button>
+          <button id="guest-cta" type="button" class="cta" data-t="guestCta"></button>
           <button id="hero-signin" type="button" class="cta ghost" data-t="heroSignIn"></button>
         </div>
         <p class="hint" data-t="demoCtaNote"></p>
+        <p class="hint" data-t="guestCtaNote"></p>
         <p class="hint judge-note" data-t="judgeNote"></p>
       </div>
       <div class="card">
@@ -910,6 +912,16 @@
       <p data-t="judgeText" style="margin:.2rem 0"></p>
       <p id="judge-when" class="meta" style="margin:.2rem 0"></p>
       <div id="judge-acts" class="row"></div>
+    </div>
+    <div id="guest" class="confirm-box hidden" role="region" aria-labelledby="guest-h" style="margin-bottom:1rem">
+      <h2 id="guest-h" data-t="guestTitle" tabindex="-1" style="margin-top:0"></h2>
+      <p data-t="guestText" style="margin:.2rem 0"></p>
+      <p id="guest-when" class="meta" style="margin:.2rem 0"></p>
+      <details id="guest-cal-wrap" style="margin:.3rem 0">
+        <summary data-t="guestCalTitle"></summary>
+        <ul id="guest-cal" class="side-list" style="margin:.4rem 0"></ul>
+      </details>
+      <div id="guest-acts" class="row"></div>
     </div>
     <div id="welcome" class="confirm-box hidden" role="region" aria-labelledby="welcome-h" style="margin-bottom:1rem">
       <h2 id="welcome-h" data-t="welcomeTitle" tabindex="-1" style="margin-top:0"></h2>
@@ -1690,7 +1702,18 @@ const T = {
     // Landing pitch + public demo
     demoCta: "Try the demo — no sign-in",
     demoCtaNote: "Two minutes, sample data only. Nothing you do in the demo leaves this page.",
-    judgeNote: "Championship judges: the full signed-in app (chat, calendar, travel alerts) is in the judge test account — its email and password are in the submission. The demo below needs no account.",
+    guestCta: "Try the real agent",
+    guestCtaNote: "The real KIFAA agent in a private guest account for 24 hours, with a sample calendar. No sign-up.",
+    guestStarting: "Setting up your guest account…", guestBusy: "Many people are trying KIFAA right now. Please try again in an hour.",
+    guestOff: "Guest accounts aren't available right now.", guestRefused: "Sign out first to try a guest account.",
+    guestTitle: "Guest account",
+    guestText: "You're using the real agent with sample data. Calendar changes go to a sample calendar, and only after you approve them. Telegram and Google Calendar are turned off, so nothing leaves KIFAA.",
+    guestWhen: (w) => "This account and everything in it are deleted at " + w + ".",
+    guestCalTitle: "Your sample calendar", guestCalEmpty: "No events.", guestCalChanged: "changed by KIFAA",
+    guestReset: "Start again with fresh sample data", guestResetDone: "Fresh sample data is ready.",
+    guestEnd: "End and delete now", guestEndQ: "Sign out and delete this guest account now? This can't be undone.", guestEndYes: "Yes, delete it",
+    guestEnded: "The guest account is signed out and will be deleted within the hour.",
+    judgeNote: "Championship judges: Try the real agent opens the signed-in app with its own sample calendar in one tap. The judge test account in the submission adds a real Google Calendar and Telegram.",
     whoTitle: "For you, first",
     whoText: "KIFAA is a calm personal assistant for older adults and anyone who wants help with the day without handing over control — and for the family who supports them. It plans, reminds you when to leave, and prepares messages, bookings and shares. Then it stops and asks.",
     accessText: "Built to be usable: extra-large text, high contrast, plain language, voice in Arabic dialects (UAE, Saudi, Egypt, Jordan) and English, full Arabic right-to-left, and gaze or single-switch control — with a longer dwell on Approve and Deny, so an important tap is never an accident.",
@@ -2076,7 +2099,18 @@ const T = {
     pwMismatch: "كلمتا المرور غير متطابقتين.", pwShort: "استخدم 10 أحرف على الأقل.",
     demoCta: "جرّب العرض — دون تسجيل دخول",
     demoCtaNote: "دقيقتان، ببيانات تجريبية فقط. لا شيء مما تفعله في العرض يغادر هذه الصفحة.",
-    judgeNote: "لمحكّمي البطولة: التطبيق الكامل بعد تسجيل الدخول (المحادثة والتقويم وتنبيهات الطريق) موجود في حساب تجربة المحكّمين — بريده وكلمة مروره في ملف التقديم. العرض أدناه لا يحتاج أي حساب.",
+    guestCta: "جرّب الوكيل الحقيقي",
+    guestCtaNote: "وكيل كفاءة الحقيقي في حساب ضيف خاص لمدة 24 ساعة، مع تقويم تجريبي. دون إنشاء حساب.",
+    guestStarting: "جارٍ تجهيز حساب الضيف…", guestBusy: "كثيرون يجرّبون كفاءة الآن. يُرجى المحاولة بعد ساعة.",
+    guestOff: "حسابات الضيوف غير متاحة الآن.", guestRefused: "سجّل الخروج أولًا لتجربة حساب ضيف.",
+    guestTitle: "حساب ضيف",
+    guestText: "أنت تستخدم الوكيل الحقيقي ببيانات تجريبية. تغييرات التقويم تذهب إلى تقويم تجريبي، وبعد موافقتك فقط. تيليجرام وتقويم Google متوقفان، فلا يغادر شيء كفاءة.",
+    guestWhen: (w) => "يُحذف هذا الحساب وكل ما فيه في " + w + ".",
+    guestCalTitle: "تقويمك التجريبي", guestCalEmpty: "لا توجد مواعيد.", guestCalChanged: "غيّره كفاءة",
+    guestReset: "ابدأ من جديد ببيانات تجريبية جديدة", guestResetDone: "البيانات التجريبية الجديدة جاهزة.",
+    guestEnd: "إنهاء وحذف الآن", guestEndQ: "تسجيل الخروج وحذف حساب الضيف الآن؟ لا يمكن التراجع عن ذلك.", guestEndYes: "نعم، احذفه",
+    guestEnded: "تم تسجيل خروج حساب الضيف، وسيُحذف خلال ساعة.",
+    judgeNote: "لمحكّمي البطولة: زر «جرّب الوكيل الحقيقي» يفتح التطبيق الكامل بتقويم تجريبي خاص بنقرة واحدة. ويضيف حساب تجربة المحكّمين في ملف التقديم تقويم Google حقيقيًا وتيليجرام.",
     whoTitle: "لك أنت أولًا",
     whoText: "كفاءة مساعد شخصي هادئ لكبار السن ولكل من يريد مساعدة في يومه دون أن يتنازل عن التحكم — وللعائلة التي تدعمه. يخطط، ويذكّرك متى تخرج، ويجهّز الرسائل والحجوزات والمشاركات. ثم يتوقف ويسألك.",
     accessText: "مصمم ليكون سهل الاستخدام: نص كبير جدًا، تباين عالٍ، لغة بسيطة، صوت باللهجات العربية (الإمارات والسعودية ومصر والأردن) والإنجليزية، عربية كاملة من اليمين لليسار، وتحكم بالنظر أو بمفتاح واحد — مع انتظار أطول على زرّي الموافقة والرفض حتى لا تكون اللمسة المهمة صدفة أبدًا.",
@@ -4184,6 +4218,84 @@ async function loadJudge() {
     say(t("judgeResetDone"));
   }
 }
+// ---------- Guest account ("Try the real agent") ----------
+const guest = { on: false, expires: null, events: [], ending: false };
+function guestHide(on) {
+  for (const pane of ["calendar-settings", "brief-settings"]) {
+    const b = document.querySelector(`[data-pane="${pane}"]`);
+    if (b) b.closest("li").classList.toggle("hidden", on);
+  }
+  $("tg-link").classList.toggle("hidden", on);
+}
+function renderGuest() {
+  $("guest").classList.toggle("hidden", !guest.on);
+  guestHide(guest.on);
+  if (!guest.on) return;
+  $("guest-when").textContent = guest.expires ? t("guestWhen")(fmtTime(guest.expires)) : "";
+  const list = $("guest-cal");
+  list.replaceChildren(...(guest.events.length ? guest.events.map((e) => {
+    const changed = e.changed === true;
+    return el("li", {}, el("strong", { text: fmtTime(e.start) + "–" + fmtTime(e.end).split(" ").pop() + " " }), e.title,
+      changed ? el("span", { class: "meta", text: " · " + t("guestCalChanged") }) : "");
+  }) : [el("li", { class: "empty", text: t("guestCalEmpty") })]));
+  const acts = $("guest-acts");
+  if (guest.ending) {
+    const yes = el("button", { type: "button", class: "danger", text: t("guestEndYes") });
+    const no = el("button", { type: "button", text: t("cancel") });
+    yes.addEventListener("click", () => busy([yes, no], async () => {
+      await db.rpc("guest_end").catch(() => {});
+      await db.auth.signOut();
+      say(t("guestEnded"));
+    }));
+    no.addEventListener("click", () => { guest.ending = false; renderGuest(); $("guest-h").focus(); });
+    acts.replaceChildren(el("p", { class: "meta", style: "margin:0;flex-basis:100%", text: t("guestEndQ") }), yes, no);
+    setTimeout(() => no.focus(), 0);
+  } else {
+    const reset = el("button", { type: "button", text: t("guestReset") });
+    reset.addEventListener("click", () => busy([reset], async () => {
+      const { data, error } = await db.rpc("guest_reset");
+      if (error) return say(errMsg(error), true);
+      if (data && data.ok === false) return say(t("judgeTooSoon"), true);
+      localStorage.setItem("kifaa-guest-reset", "1");
+      location.reload();
+    }));
+    const end = el("button", { type: "button", class: "danger", text: t("guestEnd") });
+    end.addEventListener("click", () => { guest.ending = true; renderGuest(); });
+    acts.replaceChildren(reset, end);
+  }
+}
+async function loadGuest() {
+  const { data, error } = await db.rpc("get_guest_status");
+  guest.on = !error && !!data && data.is_guest === true;
+  guest.expires = guest.on ? data.expires_at : null;
+  if (guest.on) {
+    const { data: ev } = await db.rpc("get_sandbox_events");
+    guest.events = Array.isArray(ev) ? ev : [];
+  }
+  renderGuest();
+  if (guest.on && localStorage.getItem("kifaa-guest-reset")) {
+    localStorage.removeItem("kifaa-guest-reset");
+    say(t("guestResetDone"));
+  }
+}
+// Opening the sample calendar reads it again, so a change KIFAA just made shows up.
+$("guest-cal-wrap").addEventListener("toggle", () => { if (guest.on && $("guest-cal-wrap").open) loadGuest(); });
+$("guest-cta").addEventListener("click", () => busy([$("guest-cta")], async () => {
+  say(t("guestStarting"));
+  const { data: cur } = await db.auth.getSession();
+  if (cur && cur.session && !cur.session.user.is_anonymous) return say(t("guestRefused"), true);
+  if (!cur || !cur.session) {
+    const { error } = await db.auth.signInAnonymously();
+    if (error) return say(t("guestOff"), true);
+  }
+  const { data, error } = await db.rpc("guest_start");
+  if (error || !data || (data.outcome !== "created" && data.outcome !== "existing")) {
+    await db.auth.signOut();
+    return say(data && data.outcome === "busy" ? t("guestBusy") : t("guestOff"), true);
+  }
+  loadGuest();
+}));
+
 function renderJudgeAdmin() {
   const box = $("jadm-list");
   const list = adm.judges || [];
@@ -4235,6 +4347,7 @@ function pilotSignedIn(session) {
   checkAdmin();
   loadCheckin();
   loadJudge();
+  loadGuest();
   if (ARRIVED_BY_RECOVERY && !window.recoveryShown) {
     window.recoveryShown = true;
     goToPassword(); // the reset link signed them in; let them set the new password now

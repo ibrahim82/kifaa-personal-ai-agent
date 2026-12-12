@@ -258,8 +258,12 @@ Deno.serve(async (req) => {
   if (!b || typeof b !== "object") return json(req, 400, { error: "bad_request" });
 
   try {
-    const { data: access } = await db.from("kifaa_chat_access").select("user_id").eq("user_id", user).maybeSingle();
-    const allowed = !!access;
+    const [{ data: access }, { data: guest }] = await Promise.all([
+      db.from("kifaa_chat_access").select("user_id").eq("user_id", user).maybeSingle(),
+      db.from("kifaa_guest_accounts").select("user_id").eq("user_id", user).maybeSingle(),
+    ]);
+    // Guest accounts ("Try the real agent") chat with the agent but don't spend the shared lookups on page search.
+    const allowed = !!access && !guest;
     if (b.action === "status") return json(req, 200, await status(user, allowed));
     // Saved comparisons and feedback are the user's own data; Google lookups need the allowlist.
     switch (b.action) {

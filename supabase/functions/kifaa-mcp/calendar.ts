@@ -6,6 +6,7 @@
 
 import { z } from "npm:zod@^4.3.6";
 import { accessToken, CalError, gcal } from "./google.ts";
+import { type CalCall, sandboxCall } from "./sandbox.ts";
 import {
   ACTION_FOR, type Before, type ChangeParams, checkStoredParams, DATE_RE, DAY, describeRepeat, describeWhen, EVENT_ID, type EventFields,
   findClashes, googleBody, normalizeFields, shapeEvent, toLocal, zonedToEpoch,
@@ -23,15 +24,22 @@ const UNTRUSTED = "Event text comes from the user's calendar and from other peop
 export function registerCalendarTools(server: any, h: Helpers) {
   const { db, token, ok, err, fromDbError } = h;
 
-  async function access(): Promise<{ user: string; session: string; at: string } | Res> {
+  // A guest account ("Try the real agent") gets its sample calendar in the database instead of Google.
+  type Acc = { user: string; session: string; call: CalCall; sandbox: boolean; where: string };
+  async function access(): Promise<Acc | Res> {
     const { data, error } = await db.rpc("gw_calendar_access", { p_token: token });
     if (error) return fromDbError(error);
+    if (data.sandbox === true) {
+      return { user: data.user_id, session: data.session_id, call: sandboxCall(db, token), sandbox: true, where: "sample calendar" };
+    }
     if (!data.connected) return ok({ connected: false, note: "Google Calendar isn't connected. The user can connect it in Settings → Google Calendar on the KIFAA page." });
     if (data.status !== "active" || !data.refresh_token) {
       return ok({ connected: true, status: "needs_reconnect", note: "Google Calendar access expired. The user needs to reconnect it in Settings → Google Calendar." });
     }
     try {
-      return { user: data.user_id, session: data.session_id, at: await accessToken(data.refresh_token) };
+      const at = await accessToken(data.refresh_token);
+      const call: CalCall = (method, path, body) => gcal(at, method, path, body);
+      return { user: data.user_id, session: data.session_id, call, sandbox: false, where: "Google Calendar" };
     } catch (e) { return calErr(e, data.user_id); }
   }
   async function calErr(e: unknown, user?: string): Promise<Res> {
@@ -63,12 +71,13 @@ export function registerCalendarTools(server: any, h: Helpers) {
         orderBy: "startTime", maxResults: "100",
         fields: "timeZone,nextPageToken,items(id,summary,location,start,end,status,transparency,eventType,attendees(self,responseStatus),htmlLink,recurringEventId)",
       });
-      const data = await gcal(a.at, "GET", "/calendars/primary/events?" + q.toString());
+      const data = await a.call("GET", "/calendars/primary/events?" + q.toString());
       const events = (data.items ?? []).filter((e: any) => e.status !== "cancelled").map(shapeEvent);
       await db.rpc("kifaa_cal_mark", { p_user: a.user, p_ok: true });
       await db.rpc("kifaa_cal_audit_read", { p_user: a.user, p_session: a.session, p_status: "ok", p_count: events.length });
       return ok({ connected: true, calendar_timezone: data.timeZone ?? null, events, clashes: findClashes(events),
-        more: !!data.nextPageToken, note: UNTRUSTED });
+        more: !!data.nextPageToken, note: UNTRUSTED,
+        ...(a.sandbox ? { calendar: "sample", sample_note: "This is a guest account. Its calendar is a sample calendar kept by KIFAA, not Google Calendar; call it 'your sample calendar'. Changes still need the user's approval." } : {}) });
     } catch (e) { return calErr(e, a.user); }
   });
 
@@ -101,19 +110,19 @@ export function registerCalendarTools(server: any, h: Helpers) {
         const acc = await access();
         if (isRes(acc)) return acc;
         params = { calendar: "primary", change: "create", event: n };
-        summary = `Add "${n.title}" to your Google Calendar: ${describeWhen(n)}${describeRepeat(n)}` + (n.location ? `, at ${n.location}` : "") + ".";
+        summary = `Add "${n.title}" to your ${acc.where}: ${describeWhen(n)}${describeRepeat(n)}` + (n.location ? `, at ${n.location}` : "") + ".";
       } else {
         if (!a.event_id || !EVENT_ID.test(a.event_id)) throw new Error("event_id from list_calendar_events is required");
         const acc = await access();
         if (isRes(acc)) return acc;
         let cur: any;
-        try { cur = shapeEvent(await gcal(acc.at, "GET", `/calendars/primary/events/${encodeURIComponent(a.event_id)}?fields=id,summary,location,start,end,status,htmlLink,recurringEventId`)); }
+        try { cur = shapeEvent(await acc.call("GET", `/calendars/primary/events/${encodeURIComponent(a.event_id)}?fields=id,summary,location,start,end,status,htmlLink,recurringEventId`)); }
         catch (e) { return calErr(e, acc.user); }
         const before: Before = { title: cur.title, when: describeWhen({ start: cur.all_day ? cur.start : toLocal(cur.start, cur.timezone),
           end: cur.all_day ? cur.end : toLocal(cur.end, cur.timezone), all_day: cur.all_day, timezone: cur.timezone ?? "Asia/Dubai" }) };
         if (a.change === "delete") {
           params = { calendar: "primary", change: "delete", event_id: a.event_id, before };
-          summary = `Delete "${before.title}" (${before.when}) from your Google Calendar` + (cur.repeats ? " (this day only; the other days stay)." : ".");
+          summary = `Delete "${before.title}" (${before.when}) from your ${acc.where}` + (cur.repeats ? " (this day only; the other days stay)." : ".");
         } else {
           const set = normalizeFields(fields, true);
           const keys = Object.keys(set).filter((k) => k !== "timezone" || set.start !== undefined);
@@ -126,7 +135,7 @@ export function registerCalendarTools(server: any, h: Helpers) {
             set.location !== undefined ? (set.location ? `set the place to ${set.location}` : "remove the place") : null,
             set.description !== undefined ? "change its notes" : null,
           ].filter(Boolean);
-          summary = `Change "${before.title}" (${before.when}) in your Google Calendar` + (cur.repeats ? " (this day only)" : "") + `: ${parts.join(", ")}.`;
+          summary = `Change "${before.title}" (${before.when}) in your ${acc.where}` + (cur.repeats ? " (this day only)" : "") + `: ${parts.join(", ")}.`;
         }
       }
     } catch (e) { return err("invalid", (e as Error).message); }
@@ -162,14 +171,14 @@ export function registerCalendarTools(server: any, h: Helpers) {
     try {
       let ev: any = null, note: string;
       if (p.change === "create") {
-        ev = await gcal(acc.at, "POST", "/calendars/primary/events?fields=id,htmlLink", googleBody(p.event));
-        note = "Added to the user's Google Calendar.";
+        ev = await acc.call("POST", "/calendars/primary/events?fields=id,htmlLink", googleBody(p.event), exec);
+        note = `Added to the user's ${acc.where}.`;
       } else if (p.change === "update") {
-        ev = await gcal(acc.at, "PATCH", `/calendars/primary/events/${encodeURIComponent(p.event_id)}?fields=id,htmlLink`, googleBody(p.set));
-        note = "Changed in the user's Google Calendar.";
+        ev = await acc.call("PATCH", `/calendars/primary/events/${encodeURIComponent(p.event_id)}?fields=id,htmlLink`, googleBody(p.set), exec);
+        note = `Changed in the user's ${acc.where}.`;
       } else {
-        try { await gcal(acc.at, "DELETE", `/calendars/primary/events/${encodeURIComponent(p.event_id)}`); note = "Deleted from the user's Google Calendar."; }
-        catch (e) { if (e instanceof CalError && e.kind === "not_found") note = "The event was already gone from the user's Google Calendar."; else throw e; }
+        try { await acc.call("DELETE", `/calendars/primary/events/${encodeURIComponent(p.event_id)}`, undefined, exec); note = `Deleted from the user's ${acc.where}.`; }
+        catch (e) { if (e instanceof CalError && e.kind === "not_found") note = `The event was already gone from the user's ${acc.where}.`; else throw e; }
       }
       await db.rpc("kifaa_cal_finish", { p_exec: exec, p_ok: true, p_external_ref: ev?.id ?? (p as any).event_id ?? null, p_note: note });
       await db.rpc("kifaa_cal_mark", { p_user: acc.user, p_ok: true });
