@@ -15,6 +15,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@1.19.0";
 import { accessToken, CalError, gcal } from "./google.ts";
 import { DAY, zonedToEpoch } from "./caltime.ts";
+import { buttons, type CalEvent, clashProposal, fromGoogle, proposalMessage, proposalParams, proposalSummary } from "./proactive.ts";
 import {
   acceptSuggestion, type BriefInput, clashes, compose, isPlace, type Item, type Lang, type Leave, leaveBy,
   ruleSuggestion, suggestionFacts, SUGGESTION_SYSTEM,
@@ -73,20 +74,23 @@ async function driveSeconds(origin: string, destination: string): Promise<number
   } catch { console.error("brief routes failed"); return null; }
 }
 
-type CalResult = { status: BriefInput["calendar"]; items: Item[] };
+type CalResult = { status: BriefInput["calendar"]; items: Item[]; events: CalEvent[] };
 async function calendarItems(userId: string, tz: string, dayStart: number): Promise<CalResult> {
   const { data: refresh, error } = await db.rpc("kifaa_cal_token", { p_user: userId });
-  if (error || !refresh) return { status: "needs_reconnect", items: [] };
+  if (error || !refresh) return { status: "needs_reconnect", items: [], events: [] };
   try {
     const at = await accessToken(refresh);
     const q = new URLSearchParams({
       timeMin: new Date(dayStart).toISOString(), timeMax: new Date(dayStart + DAY).toISOString(),
       singleEvents: "true", orderBy: "startTime", maxResults: "50",
-      fields: "items(summary,location,start,end,status,transparency,attendees(self,responseStatus))",
+      fields: "items(id,summary,location,start,end,status,transparency,organizer(self),attendees(self,responseStatus))",
     });
     const data = await gcal(at, "GET", "/calendars/primary/events?" + q.toString());
     const items: Item[] = [];
+    const events: CalEvent[] = [];
     for (const ev of data.items ?? []) {
+      const ce = fromGoogle(ev, tz);
+      if (ce && !ce.declined) events.push(ce);
       if (ev.status === "cancelled") continue;
       const me = (ev.attendees ?? []).find((a: any) => a.self);
       if (me?.responseStatus === "declined") continue;
@@ -98,14 +102,14 @@ async function calendarItems(userId: string, tz: string, dayStart: number): Prom
         allDay, location: ev.location ?? null, startFrom: "home", busy: ev.transparency !== "transparent", tracked: false });
     }
     await db.rpc("kifaa_cal_mark", { p_user: userId, p_ok: true });
-    return { status: "ok", items };
+    return { status: "ok", items, events };
   } catch (e) {
     if (e instanceof CalError && e.kind === "needs_reconnect") {
       await db.rpc("kifaa_cal_mark", { p_user: userId, p_ok: false, p_error: "needs_reconnect" });
-      return { status: "needs_reconnect", items: [] };
+      return { status: "needs_reconnect", items: [], events: [] };
     }
     console.error("brief calendar failed", e instanceof CalError ? e.kind : "error");
-    return { status: "error", items: [] };
+    return { status: "error", items: [], events: [] };
   }
 }
 
@@ -139,12 +143,12 @@ type Due = {
   open_undated: number; top_undated: string[];
 };
 
-async function build(u: Due, now: number): Promise<{ text: string; counts: Record<string, unknown> }> {
+async function build(u: Due, now: number): Promise<{ text: string; counts: Record<string, unknown>; events: CalEvent[] }> {
   const tz = u.timezone || "Asia/Dubai";
   const lang: Lang = u.language === "ar" ? "ar" : "en";
   const dayStart = zonedToEpoch(u.local_date + "T00:00", tz);
 
-  const cal: CalResult = u.calendar ? await calendarItems(u.user_id, tz, dayStart) : { status: "not_connected", items: [] };
+  const cal: CalResult = u.calendar ? await calendarItems(u.user_id, tz, dayStart) : { status: "not_connected", items: [], events: [] };
   const taskItems: Item[] = u.tasks.map((t) => ({
     kind: "task", title: t.title, start: Date.parse(t.due_at), end: null, allDay: false, location: t.location,
     startFrom: t.start_from === "work" ? "work" : "home", busy: true, tracked: !!t.tracked,
@@ -170,18 +174,19 @@ async function build(u: Due, now: number): Promise<{ text: string; counts: Recor
   const ai = await aiSuggestion(suggestionFacts(base));
   const text = compose({ ...base, suggestion: ai ?? ruleSuggestion(base) });
   return { text, counts: { items: items.length, events: cal.items.length, calendar: cal.status,
-    leaves: leaves.length, clashes: base.clashes.length, suggestion: ai ? "ai" : "rules" } };
+    leaves: leaves.length, clashes: base.clashes.length, suggestion: ai ? "ai" : "rules" }, events: cal.events };
 }
 
-async function deliver(chatId: number, text: string): Promise<"ok" | "gone" | "retry"> {
+async function deliver(chatId: number, text: string, markup?: unknown, sent?: (messageId: number) => void): Promise<"ok" | "gone" | "retry"> {
   try {
     const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true },
+        ...(markup ? { reply_markup: markup } : {}) }),
       signal: AbortSignal.timeout(10000),
     });
     const body = await res.json().catch(() => ({}));
-    if (res.ok && body.ok) return "ok";
+    if (res.ok && body.ok) { if (sent && typeof body.result?.message_id === "number") sent(body.result.message_id); return "ok"; }
     const desc = String(body.description ?? "");
     if (res.status === 403 || /chat not found|user is deactivated|bot was blocked|chat was deleted/i.test(desc)) {
       await db.rpc("kifaa_watcher_telegram_gone", { p_chat_id: chatId });
@@ -205,6 +210,7 @@ async function tick() {
       counts = b.counts;
       const d = await deliver(u.chat_id, b.text);
       status = d === "ok" ? "sent" : d === "gone" ? "gone" : "failed";
+      if (d === "ok") counts.proactive = await suggestFix(u, b.events);
     } catch (e) {
       console.error("brief build failed", e instanceof Error ? e.name : "error");
     }
@@ -213,6 +219,33 @@ async function tick() {
     results[status] = (results[status] ?? 0) + 1;
   }
   return json({ due: (data ?? []).length, results });
+}
+
+// ------------------------------------------------------------------ proactive fix
+// After the brief: if two of today's meetings overlap and the user owns the later one, offer to move it.
+// It becomes a normal consent request; nothing changes until the user approves it (Telegram or the web page).
+async function suggestFix(u: Due, events: CalEvent[]): Promise<string> {
+  try {
+    const p = clashProposal(events, Date.now());
+    if (!p) return "none";
+    const params = proposalParams(p);
+    const minutesLeft = Math.max(15, Math.floor((p.event.start - Date.now()) / 60_000));
+    const { data, error } = await db.rpc("kifaa_proactive_consent", {
+      p_user: u.user_id, p_origin: "brief", p_parameters: params, p_summary: proposalSummary(p), p_ttl_minutes: minutesLeft,
+    });
+    if (error) { console.error("brief proactive failed", error.code); return "error"; }
+    if (data?.outcome !== "created") return String(data?.outcome ?? "error");
+    const lang: Lang = data.language === "ar" ? "ar" : "en";
+    let messageId: number | null = null;
+    const d = await deliver(Number(data.chat_id), proposalMessage(p, lang), buttons("ask", data.request_id, data.params_hash, lang),
+      (id) => { messageId = id; });
+    if (d !== "ok") { await db.rpc("kifaa_proactive_withdraw", { p_request_id: data.request_id }); return "not_sent"; }
+    if (messageId !== null) await db.rpc("kifaa_proactive_message", { p_request_id: data.request_id, p_chat_id: Number(data.chat_id), p_message_id: messageId });
+    return "suggested";
+  } catch (e) {
+    console.error("brief proactive failed", e instanceof Error ? e.name : "error");
+    return "error";
+  }
 }
 
 // Made-up day, public landmarks only; returned, never sent.

@@ -2,7 +2,8 @@
 //
 // Three callers, each with its own secret:
 //  - pg_cron (via public.kifaa_watcher_tick) sends x-kifaa-cron when a task is due for a check.
-//  - Telegram sends X-Telegram-Bot-Api-Secret-Token with each bot update (/start <code>, /stop).
+//  - Telegram sends X-Telegram-Bot-Api-Secret-Token with each bot update (/start <code>, /stop, and taps on
+//    the Approve / Not now buttons of a calendar suggestion).
 //  - The setup call (public.kifaa_watcher_call('{"action":"setup_telegram"}') run by the owner in SQL)
 //    sets the bot's webhook and stores the bot's username for the approval page.
 //
@@ -13,6 +14,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { BUFFER_MIN, decide, type Decision, type Prev, type State } from "./decide.ts";
+import { accessToken, CalError, gcal } from "./google.ts";
+import { checkStoredParams, googleBody } from "./caltime.ts";
+import {
+  buttons, driveProposal, fromGoogle, type Lang, outcomeText, parseCallback, proposalMessage, proposalParams, proposalSummary,
+} from "./proactive.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -94,8 +100,9 @@ class TelegramError extends Error {
     super(`telegram ${status}: ${description}`);
   }
 }
-const send = (chatId: number, text: string) =>
-  telegram("sendMessage", { chat_id: chatId, text, link_preview_options: { is_disabled: true } });
+const send = (chatId: number, text: string, markup?: unknown) =>
+  telegram("sendMessage", { chat_id: chatId, text, link_preview_options: { is_disabled: true },
+    ...(markup ? { reply_markup: markup } : {}) });
 
 // "gone": the user blocked the bot or the chat no longer exists, so the link is removed.
 // "retry": anything else (rate limit, Telegram or network trouble); the caller backs off.
@@ -311,7 +318,129 @@ async function check(row: Row): Promise<string> {
     p_next_check_at: d.nextCheck.toISOString(), p_message_kind: d.kind, p_reset: d.kind === "plan",
     p_state: d.state, p_delay_s: d.delayS,
   });
+  if (d.kind === "plan" || d.kind === "worse" || d.kind === "late") await suggestFix(row, d.leaveBy);
   return d.kind;
+}
+
+
+// ------------------------------------------------------------------ proactive calendar fix
+// After a plan, worse or late alert: if the drive overlaps one of the user's own meetings, offer to move
+// that meeting to a free slot after the appointment. Best effort: any problem here never affects the alert.
+async function suggestFix(row: Row, leaveBy: Date) {
+  try {
+    const { data: ctx } = await db.rpc("kifaa_proactive_context", { p_task_id: row.task_id });
+    if (!ctx?.refresh_token) return;
+    const at = await accessToken(ctx.refresh_token);
+    const due = new Date(row.due_at);
+    const q = new URLSearchParams({
+      timeMin: new Date(Math.min(leaveBy.getTime(), Date.now())).toISOString(),
+      timeMax: new Date(due.getTime() + 16 * 3600_000).toISOString(),
+      singleEvents: "true", orderBy: "startTime", maxResults: "50",
+      fields: "items(id,summary,start,end,status,transparency,organizer(self),attendees(self,responseStatus))",
+    });
+    const data = await gcal(at, "GET", "/calendars/primary/events?" + q.toString());
+    const events = (data.items ?? []).map((e: any) => fromGoogle(e, row.timezone)).filter(Boolean);
+    const p = driveProposal(events, leaveBy.getTime(), due.getTime(), row.title, Date.now());
+    if (!p) return;
+    const minutesLeft = Math.max(15, Math.floor((p.event.start - Date.now()) / 60_000));
+    const { data: c, error } = await db.rpc("kifaa_proactive_consent", {
+      p_user: ctx.user_id, p_origin: "watcher", p_parameters: proposalParams(p), p_summary: proposalSummary(p),
+      p_ttl_minutes: minutesLeft,
+    });
+    if (error || c?.outcome !== "created") return;
+    const lang: Lang = c.language === "ar" ? "ar" : "en";
+    try {
+      const m = await send(row.chat_id, proposalMessage(p, lang), buttons("ask", c.request_id, c.params_hash, lang));
+      await db.rpc("kifaa_proactive_message", { p_request_id: c.request_id, p_chat_id: row.chat_id, p_message_id: m.message_id });
+    } catch {
+      await db.rpc("kifaa_proactive_withdraw", { p_request_id: c.request_id });
+    }
+  } catch (e) {
+    console.error("kifaa-watcher proactive failed", e instanceof CalError ? e.kind : e instanceof Error ? e.name : "error");
+  }
+}
+
+type Go = { outcome: "go"; execution_id: string; user_id: string; parameters: any; refresh_token: string };
+
+// Runs one approved, already-consumed suggestion in Google Calendar. Returns the words for the user.
+async function runChange(go: Go, lang: Lang): Promise<string> {
+  const p = go.parameters;
+  const problem = checkStoredParams("update_calendar_event", p);
+  if (problem) {
+    await db.rpc("kifaa_cal_finish", { p_exec: go.execution_id, p_ok: false, p_external_ref: null, p_note: "invalid" });
+    return outcomeText("refused", lang, problem);
+  }
+  try {
+    const at = await accessToken(go.refresh_token);
+    const ev = await gcal(at, "PATCH", `/calendars/primary/events/${encodeURIComponent(p.event_id)}?fields=id`, googleBody(p.set));
+    await db.rpc("kifaa_cal_finish", { p_exec: go.execution_id, p_ok: true, p_external_ref: ev?.id ?? p.event_id,
+      p_note: "Changed in the user's Google Calendar (KIFAA suggestion)." });
+    await db.rpc("kifaa_cal_mark", { p_user: go.user_id, p_ok: true });
+    return outcomeText("done", lang);
+  } catch (e) {
+    const kind = e instanceof CalError ? e.kind : "internal";
+    await db.rpc("kifaa_cal_finish", { p_exec: go.execution_id, p_ok: false, p_external_ref: null, p_note: kind });
+    if (kind === "needs_reconnect") await db.rpc("kifaa_cal_mark", { p_user: go.user_id, p_ok: false, p_error: "needs_reconnect" });
+    if (kind === "down") return outcomeText("uncertain", lang);
+    return outcomeText("failed", lang, e instanceof CalError ? e.message : "the calendar request failed.");
+  }
+}
+
+// Edit the suggestion message to show where it stands; the original text stays above the status line.
+async function showOutcome(chatId: number, messageId: number | null, original: string, status: string, markup?: unknown) {
+  const base = original.split("\n\n▶ ")[0];
+  const text = (base ? base + "\n\n▶ " : "") + status;
+  if (messageId) {
+    try {
+      await telegram("editMessageText", { chat_id: chatId, message_id: messageId, text,
+        reply_markup: markup ?? { inline_keyboard: [] } });
+      return;
+    } catch { /* message too old or unchanged: send a new one */ }
+  }
+  await send(chatId, status).catch(() => {});
+}
+
+// A tap on Approve, "Yes, move it" or Not now.
+async function telegramCallback(cq: any) {
+  const answer = (text?: string) => telegram("answerCallbackQuery", { callback_query_id: cq.id, ...(text ? { text } : {}) }).catch(() => {});
+  const chat = cq?.message?.chat;
+  const parsed = parseCallback(cq?.data);
+  if (!parsed || !chat || chat.type !== "private" || Number(cq.from?.id) !== Number(chat.id)) { await answer(); return json({ ok: true }); }
+  const chatId = Number(chat.id), messageId = Number(cq.message.message_id) || null, original = String(cq.message.text ?? "");
+  const { data, error } = await db.rpc("kifaa_tg_decide", {
+    p_chat_id: chatId, p_request_id: parsed.requestId, p_hash8: parsed.hash8, p_step: parsed.step,
+  });
+  await answer();
+  if (error || !data) { console.error("kifaa-watcher decide failed", error?.code ?? "empty"); return json({ ok: true }); }
+  const lang: Lang = data.language === "ar" ? "ar" : "en";
+  switch (data.outcome) {
+    case "confirm":
+      await showOutcome(chatId, messageId, original, outcomeText("confirm", lang), buttons("confirm", parsed.requestId, data.params_hash, lang));
+      break;
+    case "go":
+      await showOutcome(chatId, messageId, original, await runChange(data as Go, lang));
+      break;
+    case "declined": case "expired": case "used":
+      await showOutcome(chatId, messageId, original, outcomeText(data.outcome, lang));
+      break;
+    case "unlinked":
+      break;
+    default:
+      await showOutcome(chatId, messageId, original, outcomeText("refused", lang, String(data.reason ?? "")));
+  }
+  return json({ ok: true });
+}
+
+// Suggestions the user approved on the web page instead of in Telegram.
+async function runWebApproved(): Promise<number> {
+  const { data, error } = await db.rpc("kifaa_proactive_take");
+  if (error) { console.error("kifaa-watcher take failed", error.code); return 0; }
+  for (const go of (data ?? []) as (Go & { chat_id: number | null; message_id: number | null; language: string })[]) {
+    const lang: Lang = go.language === "ar" ? "ar" : "en";
+    const words = await runChange(go, lang);
+    if (go.chat_id) await showOutcome(go.chat_id, go.message_id, "", words);
+  }
+  return (data ?? []).length;
 }
 
 // Traffic-free trip time for tracked events up to 6 hours ahead, so long trips are checked earlier.
@@ -358,6 +487,8 @@ async function tick() {
   const { data, error } = await db.rpc("kifaa_watcher_due");
   if (error) return json({ error: "could not load due tasks" }, 500);
   const results: Record<string, number> = {};
+  const approved = await runWebApproved();
+  if (approved) results.suggestion_run = approved;
   const due = (data?.due ?? []) as Row[];
   const toEstimate = (data?.estimate ?? []) as any[];
   const notices = (data?.notices ?? []) as Notice[];
@@ -399,7 +530,7 @@ async function setupTelegram() {
   await telegram("setWebhook", {
     url: SELF_URL,
     secret_token: await secret("kifaa_telegram_webhook_secret"),
-    allowed_updates: ["message"],
+    allowed_updates: ["message", "callback_query"],
     drop_pending_updates: true,
   });
   await telegram("setMyCommands", {
@@ -412,6 +543,7 @@ async function setupTelegram() {
 }
 
 async function telegramUpdate(update: any) {
+  if (update?.callback_query) return await telegramCallback(update.callback_query);
   const msg = update?.message;
   if (!msg?.chat || msg.chat.type !== "private" || typeof msg.text !== "string") return json({ ok: true });
   const chatId = Number(msg.chat.id);
@@ -430,8 +562,8 @@ async function telegramUpdate(update: any) {
     const linked = data?.outcome === "linked";
     const useAr = data?.language ? data.language === "ar" : ar;
     await send(chatId, linked
-      ? (useAr ? "تم الربط. سأرسل لك هنا تنبيهات الطريق للمواعيد التي تطلب من كفاءة متابعتها. أرسل /stop لإيقافها."
-               : "Linked. I'll send travel alerts here for the events you ask KIFAA to track. Send /stop to turn them off.")
+      ? (useAr ? "تم الربط. سأرسل لك هنا تنبيهات الطريق للمواعيد التي تطلب من كفاءة متابعتها، وأقترح عليك نقل اجتماع إذا تعارض معها، ولا أغيّر شيئًا قبل موافقتك. أرسل /stop لإيقافها."
+               : "Linked. I'll send travel alerts here for the events you ask KIFAA to track, and suggest moving a meeting if it gets in the way. I never change anything until you approve. Send /stop to turn them off.")
       : (useAr ? "هذا الرمز غير صالح أو منتهي. اطلب رابطًا جديدًا من صفحة KIFAA."
                : "That link is invalid or has expired. Get a new one from the KIFAA page."));
     return json({ ok: true });
