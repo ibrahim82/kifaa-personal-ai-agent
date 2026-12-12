@@ -20,14 +20,14 @@ const arKeys = new Set([...arBlock.matchAll(/(?:^|[\s{,])([A-Za-z][A-Za-z0-9]*)\
 
 const NEW_KEYS = ["roadTitle","roadLive","roadText","j1T","j1","j2T","j2","j3T","j3","j4T","j4",
   "j5T","j5","tgFrom","tg1Big","tg1","tg2Big","tg2","tg3Big","tg3","tg4Big","tg4","tgNote",
-  "diffLine","gazeTitle","gazeText","gazeApprove","gazeDeny","gazeCaption",
+  "diffLine","landGazeTitle","gazeTitle","gazeText","gazeApprove","gazeDeny","gazeCaption",
   "gaze1","gaze2","gaze3","gaze4","gaze5"];
 
 test("road-watch and gaze sections exist on the landing, before pricing", () => {
-  for (const id of ['id="road-h"', 'id="gaze-h"', 'class="journey"', 'class="tg-grid"', 'class="gaze-visual"'])
+  for (const id of ['id="road-h"', 'id="land-gaze-h"', 'class="journey"', 'class="tg-grid"', 'class="gaze-visual"'])
     assert.ok(html.includes(id), id);
   assert.ok(html.indexOf('id="road-h"') < html.indexOf('id="price-h"'));
-  assert.ok(html.indexOf('id="gaze-h"') < html.indexOf('id="price-h"'));
+  assert.ok(html.indexOf('id="land-gaze-h"') < html.indexOf('id="price-h"'));
   assert.ok(html.indexOf('id="how-h"') < html.indexOf('id="road-h"'));
 });
 
@@ -92,4 +92,18 @@ test("calm theme: warm paper, no pattern, contrast kept, high contrast still win
   }
   assert.ok(!/anthropic|claude/i.test(calm), "no other product's name in the theme");
   assert.ok(!/:root\s*{[^}]*!important/.test(calm), "high contrast mode keeps priority");
+});
+
+test("gaze headings: landing and settings each keep their own title, ids unique, ring caption has no colour", () => {
+  for (const name of ["en", "ar"]) {
+    const start = html.indexOf(`\n  ${name}: {`);
+    const block = html.slice(start, name === "en" ? html.indexOf("\n  ar: {") : undefined);
+    const count = (block.match(/^\s*gazeTitle:/gm) || []).length;
+    assert.equal(count, 1, `${name} defines gazeTitle once`);
+  }
+  assert.match(html, /<h2 id="land-gaze-h" data-t="landGazeTitle">/);
+  assert.equal((html.match(/id="gaze-h"/g) || []).length, 1, "one gaze-h id");
+  const caps = [...html.matchAll(/gazeCaption:\s*"([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(caps.length, 2);
+  for (const c of caps) assert.ok(!/gold|ذهبي/i.test(c), c);
 });
