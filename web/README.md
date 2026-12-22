@@ -39,6 +39,22 @@ Championship judges also have a full judge test account (sample data, nightly
 reset, demo calendar) — its email and password are given in the submission
 portal, never in this repo.
 
+## Layover mode (no sign-in)
+
+**Layover** in the top bar (or `#layover`) plans a short Dubai city visit between two
+flights of up to 24 hours. It asks about UAE entry first, counts back from boarding
+(not departure), and refuses the city plan when the safe window is under 3 hours, the
+places are closed, or entry isn't confirmed. Late landing, traffic and gate changes
+shrink the plan and move the leave-by time; a changed plan cancels an approved car.
+
+It is a planner on fixed estimates, not live data: the "what if" buttons stand in for
+flight, traffic and gate feeds, and the car is simulated. Drive times, buffers and
+opening hours are at the top of `layover-core.js`; check them before relying on them.
+
+**Real alerts:** a signed-in user with Telegram linked can start alerts for their own flight
+times. The `kifaa-layover` function in the main KIFAA repo checks Google Maps traffic and sends
+them. The card stays hidden until that function and its database update are installed.
+
 ## Safety model
 
 - Approval-first: nothing is done on the user's behalf without their yes;
@@ -67,10 +83,10 @@ The user is always in control, whoever pays:
 ## Tests
 
 ```
-node --test tests/demo.test.js
+node --test tests/*.test.js
 ```
 
-27 tests / 90 assertions covering the demo state machine: approve / deny /
+`layover.test.js` covers the layover rules. `demo.test.js` covers the demo state machine: approve / deny /
 edit-narrow (scope can only shrink, recipient can only move back to you),
 flagged-request risk confirmation, expiry scoping (once / 7 days / until
 revoke), undo window, revoke, memory keep/edit/delete, audit-log ordering and

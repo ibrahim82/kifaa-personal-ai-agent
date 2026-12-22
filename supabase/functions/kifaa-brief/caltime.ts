@@ -57,12 +57,14 @@ export function parseDate(s: string): number {
 const ymd = (t: number) => new Date(t).toISOString().slice(0, 10);
 
 // ------------------------------------------------------------------ normalized change parameters (pure)
+export const REPEATS = ["daily", "weekdays", "weekly"] as const;
+export type Repeat = typeof REPEATS[number];
 export type EventFields = {
   title?: string; start?: string; end?: string; all_day?: boolean; timezone?: string;
-  location?: string | null; description?: string | null;
+  location?: string | null; description?: string | null; repeat?: string; repeat_until?: string;
 };
 export type Norm = { title?: string; start?: string; end?: string; all_day?: boolean; timezone?: string;
-  location?: string | null; description?: string | null };
+  location?: string | null; description?: string | null; repeat?: Repeat; repeat_until?: string };
 
 const clean = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
 
@@ -86,11 +88,26 @@ export function normalizeFields(f: EventFields, partial: boolean, now = Date.now
   }
   if (!partial) { if (out.location === undefined) delete out.location; if (out.description === undefined) delete out.description; }
 
+  if (f.repeat === undefined && f.repeat_until !== undefined) throw new Error("repeat_until needs repeat");
+  if (f.repeat !== undefined && partial) throw new Error("repeating can only be set when adding a new event");
+  if (f.repeat !== undefined && !(REPEATS as readonly string[]).includes(f.repeat)) throw new Error("repeat must be daily, weekdays or weekly");
   const timing = f.start !== undefined || f.end !== undefined || f.all_day !== undefined;
   if (!timing) {
     if (!partial) throw new Error("start is required");
     return out;
   }
+  const withRepeat = (r: Norm): Norm => {
+    if (f.repeat === undefined) return r;
+    r.repeat = f.repeat as Repeat;
+    if (f.repeat_until !== undefined) {
+      const u = parseDate(f.repeat_until), s0 = parseDate(r.start!.slice(0, 10));
+      if (!Number.isFinite(u)) throw new Error("repeat_until must be a YYYY-MM-DD date");
+      if (u < s0) throw new Error("repeat_until must be on or after the first day");
+      if (u > s0 + 400 * DAY) throw new Error("repeat_until can be at most about 13 months after the first day");
+      r.repeat_until = ymd(u);
+    }
+    return r;
+  };
   if (f.start === undefined) throw new Error("to change the time, give start (and end)");
   if (f.all_day) {
     const s = parseDate(f.start);
@@ -100,7 +117,7 @@ export function normalizeFields(f: EventFields, partial: boolean, now = Date.now
     if (e - s > 31 * DAY) throw new Error("all-day events can last at most 31 days");
     if (s < now - 2 * DAY || s > now + 400 * DAY) throw new Error("start must be between yesterday and about 13 months ahead");
     Object.assign(out, { all_day: true, start: ymd(s), end: ymd(e), timezone: tz });
-    return out;
+    return withRepeat(out);
   }
   if (f.end === undefined) throw new Error("end is required with start");
   const s = parseTime(f.start, tz), e = parseTime(f.end, tz);
@@ -108,8 +125,25 @@ export function normalizeFields(f: EventFields, partial: boolean, now = Date.now
   if (e.epoch <= s.epoch) throw new Error("end must be after start");
   if (e.epoch - s.epoch > 14 * DAY) throw new Error("timed events can last at most 14 days");
   if (s.epoch < now - DAY || s.epoch > now + 400 * DAY) throw new Error("start must be between yesterday and about 13 months ahead");
+  if (f.repeat !== undefined && OFFSET_RE.test(f.start)) throw new Error("for a repeating event give start and end as YYYY-MM-DDTHH:MM in timezone");
   Object.assign(out, { all_day: false, start: s.google.dateTime, end: e.google.dateTime, timezone: tz });
-  return out;
+  return withRepeat(out);
+}
+
+/** Google recurrence rule for a normalized event, or null. UNTIL is the end of that day in the event's zone. */
+export function recurrenceRule(n: Norm): string | null {
+  if (!n.repeat) return null;
+  const freq = n.repeat === "daily" ? "FREQ=DAILY" : n.repeat === "weekdays" ? "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR" : "FREQ=WEEKLY";
+  if (!n.repeat_until) return `RRULE:${freq}`;
+  const until = n.all_day ? n.repeat_until.replaceAll("-", "")
+    : new Date(zonedToEpoch(`${n.repeat_until}T23:59:59`, n.timezone ?? "Asia/Dubai")).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  return `RRULE:${freq};UNTIL=${until}`;
+}
+
+export function describeRepeat(n: Norm): string {
+  if (!n.repeat) return "";
+  const what = n.repeat === "daily" ? "every day" : n.repeat === "weekdays" ? "every weekday (Mon–Fri)" : "every week";
+  return n.repeat_until ? `, repeating ${what} until ${dayLabel(parseDate(n.repeat_until), "UTC")}` : `, repeating ${what} with no end date`;
 }
 
 export function googleBody(n: Norm): Record<string, unknown> {
@@ -121,6 +155,8 @@ export function googleBody(n: Norm): Record<string, unknown> {
     body.start = n.all_day ? { date: n.start } : { dateTime: n.start, timeZone: n.timezone };
     body.end = n.all_day ? { date: n.end } : { dateTime: n.end, timeZone: n.timezone };
   }
+  const rule = recurrenceRule(n);
+  if (rule) body.recurrence = [rule];
   return body;
 }
 
@@ -190,6 +226,7 @@ export function shapeEvent(ev: any) {
     my_response: me?.responseStatus ?? null,
     kind: ev.eventType && ev.eventType !== "default" ? ev.eventType : null,
     link: ev.htmlLink ?? null,
+    repeats: !!ev.recurringEventId,
   };
 }
 const epochOf = (s: string | null, allDay: boolean) => (s ? (allDay ? parseDate(s) : Date.parse(s)) : NaN);

@@ -24,10 +24,10 @@ const NEW_KEYS = ["roadTitle","roadLive","roadText","j1T","j1","j2T","j2","j3T",
   "gaze1","gaze2","gaze3","gaze4","gaze5"];
 
 test("road-watch and gaze sections exist on the landing, before pricing", () => {
-  for (const id of ['id="road-h"', 'id="gaze-h"', 'class="journey"', 'class="tg-grid"', 'class="gaze-visual"'])
+  for (const id of ['id="road-h"', 'id="land-gaze-h"', 'class="journey"', 'class="tg-grid"', 'class="gaze-visual"'])
     assert.ok(html.includes(id), id);
   assert.ok(html.indexOf('id="road-h"') < html.indexOf('id="price-h"'));
-  assert.ok(html.indexOf('id="gaze-h"') < html.indexOf('id="price-h"'));
+  assert.ok(html.indexOf('id="land-gaze-h"') < html.indexOf('id="price-h"'));
   assert.ok(html.indexOf('id="how-h"') < html.indexOf('id="road-h"'));
 });
 
