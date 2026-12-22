@@ -7,6 +7,7 @@ const t = (name: string, f: () => void) => { try { f(); pass++; } catch (e) { fa
 const eq = (a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
 const throws = (f: () => unknown, re: RegExp) => { try { f(); } catch (e) { if (re.test((e as Error).message)) return; throw new Error("wrong error: " + (e as Error).message); } throw new Error("did not throw"); };
 const NOW = Date.parse("2026-12-11T08:00:00Z");
+Date.now = () => NOW; // checkStoredParams reads the clock itself; fixed here so these dates never go stale
 
 t("dubai wall clock", () => eq(new Date(zonedToEpoch("2026-12-14T16:00", "Asia/Dubai")).toISOString(), "2026-12-14T12:00:00.000Z"));
 t("london DST summer", () => eq(new Date(zonedToEpoch("2027-07-01T09:00", "Europe/London")).toISOString(), "2027-07-01T08:00:00.000Z"));

@@ -4,6 +4,7 @@ KIFAA is a bilingual (Arabic and English) personal assistant that plans your day
 appointments, manages your Google Calendar with your approval, compares restaurants and hotels, and sends a
 morning brief and travel alerts on Telegram. It is built for accessibility: voice input and read-aloud,
 plain-language mode, display settings, and a gaze/switch mode for people who use eye trackers or a single switch.
+Layover mode plans a short Dubai visit between two flights, and only when it safely fits before boarding.
 
 Entry for the Dubai Chambers "Create AI Agents" championship, category Best Personal AI Agent.
 
@@ -22,7 +23,8 @@ Entry for the Dubai Chambers "Create AI Agents" championship, category Best Pers
                                    kifaa-mcp edge function (the agent's only tools)
                                            │
                      Supabase database ◄───┴───► Google Calendar, Google Maps Routes / Places
- Scheduled: kifaa-watcher (traffic alerts) and kifaa-brief (morning brief) ──► Telegram
+ Scheduled: kifaa-watcher (traffic alerts), kifaa-layover (layover alerts)
+            and kifaa-brief (morning brief) ──► Telegram
 ```
 
 Safety is enforced in the database, not only in the prompt: every protected action needs a consent request the
@@ -36,7 +38,7 @@ changes to the user's own Google Calendar; every tool call is audited without st
 | `agent/` | Managed Agents setup: `system_prompt.md` (the live single-agent prompt), `executor_prompt.md`, `setup.ts` (publishes a new agent version; `npm run setup`), conversation helpers. `kifaa-ids.json` holds agent and environment IDs (not secrets). |
 | `prompts/` | The original full KIFAA prompt with six specialist roles. |
 | `supabase/migrations/` | Database changes, named by the version applied to the live project. |
-| `supabase/functions/` | Edge functions: `kifaa-mcp` (agent tools), `kifaa-chat`, `kifaa-calendar` (Google OAuth), `kifaa-watcher`, `kifaa-brief`, `kifaa-compare`, `kifaa-admin`. |
+| `supabase/functions/` | Edge functions: `kifaa-mcp` (agent tools), `kifaa-chat`, `kifaa-calendar` (Google OAuth), `kifaa-watcher`, `kifaa-layover`, `kifaa-brief`, `kifaa-compare`, `kifaa-admin`. |
 | `supabase/tests/` | SQL test scripts; each rolls itself back. Deno tests sit next to the functions (`*_test.ts`). |
 | `web/` | The approval and chat page (single HTML file) and privacy policy. Deployed from the separate public repo `ibrahim82/kifaa-approvals`. |
 | `docs/` | Gateway design notes, the demo video script, and the pilot invite message and tester guide. |
@@ -48,7 +50,7 @@ changes to the user's own Google Calendar; every tool call is audited without st
   empty one. The live project is the source of truth for the schema.
 - No keys are stored here. Secrets (Anthropic API key, Google OAuth client, Google Maps key, Telegram bot token)
   live as Supabase edge function secrets. The Supabase publishable key in `web/index.html` is public by design.
-- Run the logic tests with `deno test supabase/functions/kifaa-mcp/caltime_test.ts` (and the other `*_test.ts` files).
+- Run the logic tests with the commands in `docs/BENCH.md`.
 
 ## For judges
 
@@ -60,7 +62,9 @@ is core, not a mode bolted on: voice in/out (including Arabic dialects),
 plain-language mode, large-text/high-contrast display settings, and gaze/switch
 control with longer dwell on Approve/Deny.
 
-**Try it.** Live app: https://ibrahim82.github.io/kifaa-approvals/ — the public
+**Try it.** Live app: https://ibrahim82.github.io/kifaa-approvals/ — **Try KIFAA
+now** opens the real agent in a private guest account for 24 hours, with a sample
+calendar and no sign-up. The public
 page includes a no-sign-in demo of the approval flow (routine reminder,
 sensitive family share, and an excessive-data request KIFAA flags), and the
 full app is available in the judge test account (credentials in the submission;
@@ -78,8 +82,18 @@ payments, messages and bookings stay simulated. The agent's only tools are the
 token is held in a vault the agent never sees. A separate executor agent, with
 only the three execution/status tools, runs approved actions.
 
-**Evidence.** 125 automated logic checks pass (calendar maths, ranking,
-travel-alert decisions, morning brief; see `docs/BENCH.md` for commands, the
+**KIFAA notices first.** If the drive to an appointment cuts into one of the user's
+own meetings, or two meetings overlap, KIFAA suggests one move on Telegram. Nothing
+changes until the user taps twice to approve that exact change.
+
+**Layover mode.** For travellers with up to 24 hours in Dubai: it checks UAE entry
+first, counts back from boarding, and says "stay in the airport" when a visit doesn't
+safely fit. Signed-in users with Telegram can get alerts that use live Google Maps
+traffic from 4 hours before the leave-by time. Flight delays and gate changes are
+entered by the traveller, not read live; airport times and opening hours are estimates.
+
+**Evidence.** 152 automated logic checks and 59 web page tests pass (calendar maths,
+ranking, travel and layover alerts, suggestions, morning brief; see `docs/BENCH.md` for commands, the
 safety-scenario table, and the honest gaps list). SQL test scripts cover
 cross-user isolation, consent integrity and privilege boundaries and roll
 themselves back.

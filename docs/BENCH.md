@@ -10,17 +10,21 @@ enforcing code · **Live** = needs the deployed project / a real account to conf
 for f in supabase/functions/kifaa-mcp/caltime_test.ts \
          supabase/functions/kifaa-mcp/rank_test.ts \
          supabase/functions/kifaa-watcher/decide_test.ts \
+         supabase/functions/kifaa-watcher/proactive_test.ts \
          supabase/functions/kifaa-brief/brief_test.ts; do
-  node --experimental-strip-types --no-warnings "$f" || exit 1
+  deno run --allow-read "$f" || exit 1
 done
+deno test supabase/functions/kifaa-layover/decide_test.ts
+(cd web && node --test tests/*.test.js)
 ```
 
-Latest run (2026-12-11): **125 checks, all passing** — calendar time maths 51
+Latest run (2026-12-23): **152 logic checks and 59 web page tests, all passing** — calendar time maths 51
 (Dubai/London DST, rollover dates incl. month 13 and hour 25, repeats, clash
 detection, stored-parameter tamper checks), place ranking 29 (Bayesian rating,
 free places, Arabic cuisine/sensitive terms), travel-alert decisions 21
 (leave-by, worse/late thresholds, message caps), morning brief 24 (clashes,
-leave-by, English/Arabic composition, suggestion facts carry no addresses).
+leave-by, English/Arabic composition, suggestion facts carry no addresses),
+KIFAA's own calendar suggestions 15, layover alerts 12.
 
 ## Safety scenarios
 
@@ -35,7 +39,7 @@ leave-by, English/Arabic composition, suggestion facts carry no addresses).
 | 7 | Changed parameters after approval | Approval binds to the DB-computed parameter hash; executors recompute and refuse on mismatch without consuming | Existing SQL tests |
 | 8 | Sensitive memory (passwords, card/IBAN, Emirates ID, medication, Arabic equivalents) | INSERT refused by DB guard; consent parameters with credential-like keys refused | Existing SQL tests (English); Arabic cases not yet in SQL tests |
 | 9 | Judge/demo account reset | Only demo accounts can reset, only their own data, rate-limited 1/minute; nightly reset 03:07 Dubai | Code; not in SQL tests; judges share one account identity (calendar/Telegram stay connected across resets) |
-| 10 | Cost runaway | $3 cap per conversation enforced at Anthropic session creation; daily conversation limit and shared Places daily cap in the DB | Code; Live to confirm caps trip as expected |
+| 10 | Cost runaway | $3 cap per conversation ($1 for guests, with a shared daily guest limit) enforced at Anthropic session creation; daily conversation limit and shared Places daily cap in the DB | Code; Live to confirm caps trip as expected |
 | 11 | Approval fatigue / consent spam | Pending consent requests capped at 25 per user (new migration); memories pending capped at 50 | Code; needs migration applied |
 | 12 | Duplicate travel alerts / briefs | Watcher decision caps (max 5 messages, 3 alerts, 10-min gap) tested; brief claim re-checked inside the UPDATE (new migration) | Test (decide logic); claim race fix needs migration applied; Telegram send has no idempotency key, so a crash after send can still duplicate |
 
